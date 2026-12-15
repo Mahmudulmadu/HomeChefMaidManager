@@ -1,0 +1,188 @@
+# Deploying HomeChef AI to Azure
+
+Owner: Md. Mahmudul Hasan. Region: **Southeast Asia (`southeastasia`)** for every resource.
+
+HomeChef runs as **one container** on Azure Container Apps, and the image holds the API and the web pages.
+- **Data** lives in **Azure Cosmos DB for NoSQL**, so it survives redeploys and restarts.
+- **The AI** comes from **Azure OpenAI**.
+- **Every setting is optional:** without Cosmos settings the app uses a local SQLite file, which is reset when the container is replaced; without AI settings it uses fake AI.
+
+> **How the store works.** Cosmos DB is the system of record: every change is written to Cosmos DB before it is accepted, and at startup the app loads all documents into a local working copy for its queries. Because the working copy belongs to one process, **run at most one replica** (`--max-replicas 1`). Scaling to zero (`--min-replicas 0`) is safe: every start reloads the data from Cosmos DB.
+
+## Cost plan: stay under USD 5 in total (owner rule, 2026-12-15)
+
+The whole project (building, testing and the competition demo) must cost **less than USD 5** on Azure.
+
+| Item | How it stays cheap | Expected cost |
+|---|---|---|
+| **Azure OpenAI** (the only cost that grows with use) | The app has a **hard limit, `LLM_BUDGET_USD=3.00`**, on the total AI cost. It prices the token usage of every call, keeps the total in Cosmos DB (restarts, redeploys and demo resets don't reset it), and pauses the assistant at the limit. The Settings page shows "AI budget used". The **agent team** (everyday agents on `hc-fast`, short prompts) costs about USD 0.003 per message on the real Azure bill, 53% less than one big agent (measured 2026-12-15). The meter is never below the bill (cached input at the full price, cache writes with Azure's surcharge), so the limit pauses the assistant after about 620 messages, which is about USD 1.9 of real spend. | at most USD 3 (about USD 1.9 real) |
+| **Cosmos DB** | **Free tier** (1000 RU/s and 25 GB free). If the portal says the free tier is already used in this subscription, choose **Serverless** instead (you pay per request: cents for a demo). **Never** choose Provisioned throughput without the free tier: its minimum of 400 RU/s is billed every hour, idle or not, and uses up USD 5 in about a week. | USD 0 (Serverless: cents) |
+| **Container Apps** | **Scale to zero** (`--min-replicas 0 --max-replicas 1`) with 0.25 vCPU / 0.5 GiB. The monthly free grant of 180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests per subscription covers about 200 awake hours a month. | USD 0 |
+| **Container registry** | Use the registry **you already have** (`--registry-server`), so `up` doesn't create another one (Basic tier costs about USD 0.167 a day). Builds in the registry are billed per second of build time, a small amount per deploy. | your existing registry |
+| **Logs** | Create the environment with `--logs-destination none`: no Log Analytics workspace. Live logs still work (`az containerapp logs show`). | USD 0 |
+| `scripts/check-azure.py` | one tiny call per AI deployment | less than 1 cent |
+
+**Cold start.** With scale to zero, the first visit after a few idle minutes waits some seconds while the app starts. Before a judging session, open the site once. Or set `--min-replicas 1` for that day only and back to `0` afterwards: an always-on replica uses up the free grant within days.
+
+**After the competition:** `az group delete -n $RG` removes everything and stops all costs.
+
+## 0. Before you start (once)
+
+1. **Subscription:** an Azure subscription on **Pay-As-You-Go** or better. The free tier cannot run the GPT-6 models.
+2. **Budget alert:** in the Azure portal go to **Cost Management → Budgets**, create a budget of **USD 5**, and set email alerts at 50 %, 80 % and 100 % (actual) and at 100 % (forecast). A budget only sends emails; it doesn't stop anything. The app's `LLM_BUDGET_USD` is what stops the AI.
+3. **Tools:** install the Azure CLI, then run:
+
+```bash
+az login
+az extension add --name containerapp --upgrade
+az provider register --namespace Microsoft.App
+az provider register --namespace Microsoft.OperationalInsights
+az provider register --namespace Microsoft.CognitiveServices
+```
+
+Set names once per shell. The resource names must be globally unique, so change the `XXXX` suffix:
+
+```bash
+RG=rg-homechef
+LOC=southeastasia
+AOAI=aoai-homechef-XXXX      # Azure OpenAI resource
+APP=homechef                 # container app
+az group create -n $RG -l $LOC
+```
+
+## 1. Azure OpenAI: one resource, one or two deployments
+
+The recommended models, per `docs/prototype/PROTOTYPE.md` §6.1:
+
+| Deployment name | Model | Used for |
+|---|---|---|
+| `hc-chat` | **gpt-6.2-sol** (Global Standard) | the two planner agents: meal plans and event plans |
+| `hc-fast` (**recommended**) | **gpt-6-luna** (Global Standard) | the router, the five everyday agents of the team, the morning brief and Ask Sathi |
+
+Create both. The agent team (`PROTOTYPE.md` §11) saves about half of the AI cost (97% on everyday requests, measured on Azure), and most of that saving comes from running the everyday agents on `hc-fast`. Without it, every agent falls back to `hc-chat`.
+
+**Portal (simplest).**
+1. Create an **Azure OpenAI** resource in **Southeast Asia**, in `$RG`.
+2. Open it in **Azure AI Foundry → Deployments → Deploy model**.
+3. Pick the model, choose the **Global Standard** deployment type, and use the deployment names above.
+4. The resource's **Keys and Endpoint** page shows the endpoint (`https://<name>.openai.azure.com`) and a key.
+
+**CLI (alternative).** If a command rejects a model version, copy the exact version from the portal's model catalogue. `--sku-capacity` is in thousands of tokens per minute.
+
+```bash
+az cognitiveservices account create -n $AOAI -g $RG -l $LOC --kind OpenAI --sku S0 --custom-domain $AOAI --yes
+az cognitiveservices account deployment create -n $AOAI -g $RG --deployment-name hc-chat \
+  --model-name gpt-6.2-sol --model-version 2026-11-17 --model-format OpenAI \
+  --sku-name GlobalStandard --sku-capacity 50
+az cognitiveservices account deployment create -n $AOAI -g $RG --deployment-name hc-fast \
+  --model-name gpt-6-luna --model-version 2026-09-22 --model-format OpenAI \
+  --sku-name GlobalStandard --sku-capacity 50
+AOAI_ENDPOINT=$(az cognitiveservices account show -n $AOAI -g $RG --query properties.endpoint -o tsv)
+AOAI_KEY=$(az cognitiveservices account keys list -n $AOAI -g $RG --query key1 -o tsv)
+```
+
+**Try the real AI locally first.**
+1. Put the values in a root `.env` (copy `.env.example`):
+
+   ```bash
+   AZURE_OPENAI_ENDPOINT=https://<name>.openai.azure.com
+   AZURE_OPENAI_API_KEY=<key>
+   AZURE_OPENAI_DEPLOYMENT_CHAT=hc-chat
+   AZURE_OPENAI_DEPLOYMENT_FAST=hc-fast
+   ```
+
+2. Run `scripts/run-local.ps1` (or `bash scripts/run-local.sh`). The start line should say `AI mode: azure`.
+3. In Chat, ask "Plan dinners for the next 3 days using what's expiring".
+
+## 1b. Azure Cosmos DB for NoSQL (the database)
+
+**Portal (simplest).**
+1. **Create a resource → Azure Cosmos DB → Azure Cosmos DB for NoSQL.**
+2. Choose resource group `$RG`, an account name, and location **Southeast Asia**.
+3. Capacity mode **Provisioned throughput**, with **Apply Free Tier Discount: Apply**. That makes the first 1000 RU/s and 25 GB free; one free-tier account is allowed per subscription. **If the free-tier option is greyed out** (it's already used in this subscription), choose capacity mode **Serverless** instead. Never use Provisioned throughput without the free tier (see the cost plan).
+4. When the account is ready, open **Settings → Keys** and copy the **URI** (→ `COSMOS_ENDPOINT`) and the **PRIMARY KEY** (→ `COSMOS_KEY`).
+
+You don't need to create a database or container yourself: on first start the app creates `homechef` / `items` (partition key `/household_id`) and fills it with the demo data.
+
+**CLI (alternative).**
+
+```bash
+COSMOS=cosmos-homechef-XXXX
+az cosmosdb create -n $COSMOS -g $RG --locations regionName=$LOC --enable-free-tier true --default-consistency-level Session
+# If the free tier is already used in this subscription, use Serverless instead:
+# az cosmosdb create -n $COSMOS -g $RG --locations regionName=$LOC --capabilities EnableServerless --default-consistency-level Session
+COSMOS_ENDPOINT=$(az cosmosdb show -n $COSMOS -g $RG --query documentEndpoint -o tsv)
+COSMOS_KEY=$(az cosmosdb keys list -n $COSMOS -g $RG --query primaryMasterKey -o tsv)
+```
+
+**Check your `.env`.** After filling in the Cosmos and Azure OpenAI values, run this from the repository root:
+
+```bash
+apps/api/.venv/Scripts/python.exe scripts/check-azure.py
+```
+
+It tests Cosmos DB (it writes, reads and deletes one probe document) and each AI deployment, and it never prints keys. Then `scripts/run-local.ps1` uses Cosmos DB as well, and `/api/health` shows `"store": "cosmos"`.
+
+## 2. Deploy the container app
+
+Run these from the repository root. `az containerapp up` builds the Dockerfile in **your existing container registry** (no local Docker needed). First create the environment without a Log Analytics workspace (see the cost plan):
+
+```bash
+REGISTRY=<your-registry>.azurecr.io     # the container registry you already have
+az containerapp env create -n homechef-env -g $RG -l $LOC --logs-destination none
+az containerapp up -n $APP -g $RG -l $LOC --environment homechef-env --source . \
+  --registry-server $REGISTRY \
+  --ingress external --target-port 8000 \
+  --env-vars AZURE_OPENAI_ENDPOINT=$AOAI_ENDPOINT AZURE_OPENAI_DEPLOYMENT_CHAT=hc-chat AZURE_OPENAI_DEPLOYMENT_FAST=hc-fast \
+             LLM_BUDGET_USD=3.00 LLM_DAILY_CALL_CAP=400
+```
+
+If `up` reports that it can't sign in to the registry, enable the registry's admin user (`az acr update -n <your-registry> --admin-enabled true`) and run it again.
+
+Then add the secrets: the AI key, the Cosmos DB key and endpoint, an admin key for the demo reset, and a passcode for judges. Set the cost-saving size and scale: **at most one replica**, because of the working copy described at the top, and scale to zero.
+
+```bash
+az containerapp secret set -n $APP -g $RG \
+  --secrets aoai-key=$AOAI_KEY cosmos-key=$COSMOS_KEY admin-key=<a-long-random-string> demo-passcode=<passcode-for-judges>
+az containerapp update -n $APP -g $RG \
+  --set-env-vars AZURE_OPENAI_API_KEY=secretref:aoai-key COSMOS_ENDPOINT=$COSMOS_ENDPOINT COSMOS_KEY=secretref:cosmos-key \
+                 ADMIN_KEY=secretref:admin-key DEMO_PASSCODE=secretref:demo-passcode \
+  --cpu 0.25 --memory 0.5Gi --min-replicas 0 --max-replicas 1
+```
+
+Get the public address:
+
+```bash
+echo "https://$(az containerapp show -n $APP -g $RG --query properties.configuration.ingress.fqdn -o tsv)"
+```
+
+**Check it.**
+1. `https://<fqdn>/api/health` should show `"llm_mode": "azure"`, `"store": "cosmos"` and the AI budget (`ai_spent_usd` of `ai_budget_usd`). The budget total is shared with local runs that use the same Cosmos DB.
+2. Open the site and enter the passcode once.
+3. On **Staff**, copy Rosa's Sathi link. The full link is `https://<fqdn>/sathi/?t=…`, and it works without the passcode.
+
+**What judges receive:** the site URL, the passcode, and a Sathi link.
+
+## 3. Everyday operations
+
+| Task | Command |
+|---|---|
+| Redeploy after code changes (env vars and secrets stay) | `az containerapp up -n $APP -g $RG --source . --registry-server $REGISTRY` |
+| See the AI budget | Settings page → About, or `https://<fqdn>/api/health` |
+| Before a judging session (no cold start) | `az containerapp update -n $APP -g $RG --min-replicas 1`, and back to `0` afterwards |
+| Live logs | `az containerapp logs show -n $APP -g $RG --follow` |
+| Change a setting | `az containerapp update -n $APP -g $RG --set-env-vars LLM_DAILY_CALL_CAP=200` |
+| Reset the demo data (clears Cosmos DB and reseeds) | Settings page → Demo reset (needs the admin key) |
+| Turn the AI off quickly (fake mode) | `az containerapp update -n $APP -g $RG --set-env-vars LLM_MODE=fake` |
+| Delete everything | `az group delete -n $RG` |
+
+**Cost.** See the cost plan at the top: the total must stay under USD 5.
+- `LLM_BUDGET_USD` is the hard limit on the AI; `LLM_DAILY_CALL_CAP` also limits calls per day.
+- Check the real numbers in **Cost Management** after the first days, and keep the USD 5 budget alert on.
+
+**Not in this build yet** (it comes later, per `docs/build-spec/`):
+- managed identity instead of the API and Cosmos DB keys;
+- Key Vault;
+- a native Cosmos DB data layer that can run several replicas;
+- infrastructure as code (Bicep);
+- a GitHub Actions pipeline.

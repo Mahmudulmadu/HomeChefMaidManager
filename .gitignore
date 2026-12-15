@@ -1,0 +1,32 @@
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+next-env.d.ts
+
+# Build output copied into the API, and local databases
+apps/api/static/
+apps/api/data/
+data/
+*.db
+
+# Old October planning notes, replaced by docs/prototype (kept on the owner's computer only)
+docs/architecture/
+docs/research/
+
+# Organiser's documents (not part of the project) and build caches
+AI AGENTS*PITCH DECK*.pdf
+*.tsbuildinfo
+llm-spend.json

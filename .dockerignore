@@ -1,0 +1,16 @@
+# Hidden files and folders at the root: git data, secrets (.env), local tool state
+.*
+docs
+scripts
+**/node_modules
+**/.next
+**/out
+**/__pycache__
+**/*.egg-info
+apps/api/.venv
+apps/api/static
+apps/api/data
+apps/api/.pytest_cache
+apps/api/.ruff_cache
+apps/api/tests
+*.db

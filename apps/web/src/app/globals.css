@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+/* HomeChef look: warm stone neutrals, one calm teal accent. */
+@theme {
+  --color-brand-50: #effaf7;
+  --color-brand-100: #d5f0e9;
+  --color-brand-200: #a9e0d3;
+  --color-brand-300: #74c8b6;
+  --color-brand-500: #23917c;
+  --color-brand-600: #1a7766;
+  --color-brand-700: #175f53;
+  --color-brand-800: #154c44;
+  --color-brand-900: #123f39;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: #faf7f2;
+  color: #292524;
+}
+
+/* Visible focus everywhere, for keyboard users. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--color-brand-500);
+  outline-offset: 2px;
+  border-radius: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
