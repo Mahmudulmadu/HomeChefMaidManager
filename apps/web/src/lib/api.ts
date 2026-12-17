@@ -51,6 +51,13 @@ export const PASSCODE_CHANGED_EVENT = "homechef:passcode-changed";
 /** Window event fired after a change that other cards show (an approval, a ticked prep task). */
 export const DATA_CHANGED_EVENT = "homechef:data-changed";
 
+let lastResponseAt = 0;
+
+/** When the server last answered (ms since epoch; 0 = not yet). The wake notice uses it to spot a sleeping server. */
+export function lastResponseTime(): number {
+  return lastResponseAt;
+}
+
 export function notifyDataChanged(): void {
   if (typeof window !== "undefined") window.dispatchEvent(new Event(DATA_CHANGED_EVENT));
 }
@@ -128,6 +135,7 @@ async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
   } catch {
     throw new ApiError(0, t.common.networkError);
   }
+  if (res.status < 500) lastResponseAt = Date.now(); // 5xx may come from the gateway while the server starts
   if (res.status === 204) return undefined as T;
   const text = await res.text();
   let data: unknown = null;

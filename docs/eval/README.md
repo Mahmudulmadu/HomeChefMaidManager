@@ -63,7 +63,7 @@ Times are measured end to end, from a client computer over the internet to the l
 | Planning (meal plans, the event plan) | 4 | **6.4 s** | 12.8 s (birthday dinner for 9 people: checklist, menu and shopping) |
 | All | 42 | 3.6 s | 90th percentile 6.0 s |
 
-**Cold start.** After the site has been idle for 5–8 minutes it scales to zero, and the first visit then waits **44 s** (measured on 17 Dec) before anything loads. This is a known issue for the judges, to be fixed next.
+**Cold start.** After the site has been idle for 5–8 minutes it scales to zero, and the first visit then waits **44 s** (measured on 17 Dec) before anything loads. Since the same day, the pages load from Azure Static Web Apps: measured from a sleeping server, the page appears after 0.7 s and shows "Waking up HomeChef…" after 3.0 s; the server is ready after 45 s.
 
 The time the same jobs take by hand today (planning a week of dinners, a pay calculation, a party plan) was not measured here. It should come from the user interviews, labelled as estimates.
 
@@ -83,6 +83,8 @@ The calculation:
 - The app runs one replica of 0.25 vCPU and 0.5 GiB.
 - Southeast Asia list prices: USD 0.000034 per vCPU-second and USD 0.000004 per GiB-second, so USD 0.0000105 per second while awake.
 - The free grant is 180,000 vCPU-seconds and 360,000 GiB-seconds a month per subscription. At this size that's about 200 awake hours.
+
+Since 17 Dec, after this evaluation, the server is twice the size (0.5 vCPU / 1 GiB) to start faster. That doubles the figures above: about USD 0.00008 per request, and about 100 free awake hours a month. Hosting is still USD 0.
 
 **This evaluation.** The three runs, the repeats and the fix checks together cost **USD 0.28** on the meter (about USD 0.18 billed). The site's total meter after everything is USD 0.30 of its USD 3.00 limit.
 

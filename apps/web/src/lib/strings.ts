@@ -23,6 +23,13 @@ export const en = {
     genericError: "Something went wrong. Please try again.",
     networkError: "Can't reach HomeChef right now. Check your connection and try again.",
   },
+  wake: {
+    title: "Waking up HomeChef…",
+    body: "To keep its cost low, this demo sleeps when nobody is using it. The first visit after a pause takes up to a minute. Your data is safe.",
+    elapsed: (s: number) => `${s} s`,
+    failedTitle: "HomeChef is not answering",
+    failedBody: "It did not start within 2 minutes. Please try again in a moment.",
+  },
   passcode: {
     title: "Enter the demo passcode",
     body: "This demo is protected. Ask Md. Mahmudul Hasan for the passcode.",

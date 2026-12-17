@@ -11,25 +11,32 @@ HomeChef runs as **one container** on Azure Container Apps, and the image holds 
 
 ## The live deployment (since 2026-12-17)
 
-**Site:** https://homechef.whitebeach-10f5e59c.southeastasia.azurecontainerapps.io (employer pages need the demo passcode; the Sathi link from the Staff page does not).
+**Site for judges and users:** https://blue-mud-04657e000.5.azurestaticapps.net. The employer pages need the demo passcode; the Sathi link from the Staff page does not.
 
-The app reuses the Azure OpenAI, Cosmos DB and registry that already existed in the subscription's `ainvio` resource group, so it adds no new idle cost. Only the container app and its environment are new, in their own group `rg-homechef`.
+**The pages and the API live in two places:**
+- The web pages are on **Azure Static Web Apps (Free plan)**, so they load at once even while the API sleeps.
+- The API runs on Azure Container Apps at https://homechef.whitebeach-10f5e59c.southeastasia.azurecontainerapps.io. That address also serves the same pages, as a fallback.
+- When the API has scaled to zero, the pages show **"Waking up HomeChef…"** with a seconds counter until it answers (`WakeNotice` in the web app). They also check again when a visitor returns after more than 4 quiet minutes.
+
+The app reuses the Azure OpenAI, Cosmos DB and registry that already existed in the subscription's `ainvio` resource group, so it adds no new idle cost. Everything new is in its own group, `rg-homechef`: the container app, its environment and the static web app.
 
 | What | Name | Resource group | Notes |
 |---|---|---|---|
-| Container app | `homechef` | `rg-homechef` (new) | 0.25 vCPU / 0.5 GiB, 0–1 replicas, single revision mode, ingress on port 8000 |
+| Container app (the API) | `homechef` | `rg-homechef` (new) | **0.5 vCPU / 1 GiB** since 2026-12-17 (was 0.25 / 0.5; measured locally, the app itself starts in 9–11 s instead of 14), 0–1 replicas, single revision mode, ingress on port 8000 |
+| Static web app (the pages) | `homechef-web` | `rg-homechef` (new) | **Free** plan, region **East Asia**. Static Web Apps is not offered in Southeast Asia; the pages are served from Azure's global edge anyway |
 | Container Apps environment | `homechef-env` | `rg-homechef` (new) | Consumption only, `--logs-destination none` |
 | Azure OpenAI | `ragainvio` | `ainvio` (existing, shared) | Deployments **`gpt-6.2-sol`** (strong) and **`gpt-6-luna`** (fast). Their names are the model names, not `hc-chat` / `hc-fast` |
 | Cosmos DB for NoSQL | `ainviocosmosdb` | `ainvio` (existing, shared) | **Serverless**; database `homechef`, container `items` |
 | Container registry | `ainviotamregistry` | `ainvio` (existing, shared) | Basic; repository `homechef`, tags `<commit>-<yyyyMMdd-HHmm>` |
 
-**Secrets in the app:** `aoai-key`, `cosmos-key`, `admin-key` (the same value as `ADMIN_KEY` in `.env`), `demo-passcode` (the owner has it), and the registry password that `az` stored. **Settings:** `LLM_MODE=azure`, `LLM_BUDGET_USD=3.00`, `LLM_DAILY_CALL_CAP=400`, `LLM_REASONING_EFFORT=low`, `DEMO_TIMEZONE=UTC`, `COSMOS_DATABASE=homechef`, `COSMOS_CONTAINER=items`.
+**Secrets in the app:** `aoai-key`, `cosmos-key`, `admin-key` (the same value as `ADMIN_KEY` in `.env`), `demo-passcode` (the owner has it), and the registry password that `az` stored. **Settings:** `LLM_MODE=azure`, `LLM_BUDGET_USD=3.00`, `LLM_DAILY_CALL_CAP=400`, `LLM_REASONING_EFFORT=low`, `DEMO_TIMEZONE=UTC`, `COSMOS_DATABASE=homechef`, `COSMOS_CONTAINER=items`, `CORS_ORIGINS=https://blue-mud-04657e000.5.azurestaticapps.net` (the API accepts browser calls only from the static pages).
 
 **How it was deployed.** The image was built with the local Docker (free) and pushed to the existing registry. The app was then created from that image with `az containerapp create --image …`, not with `az containerapp up`, so nothing builds in the registry and no new registry can be created by mistake.
 
 | Task | How |
 |---|---|
-| Redeploy after a code change | `scripts/redeploy.ps1` (Docker Desktop running, `az login`): builds, pushes, switches the app to the new image and checks `/api/health`. About 1 minute |
+| Redeploy after a code change | `scripts/redeploy.ps1` (Docker Desktop running, `az login`): builds, pushes, switches the app to the new image and checks `/api/health`. About 1–2 minutes. **Then** `scripts/deploy-web.ps1` if the web pages changed |
+| Deploy the web pages | `scripts/deploy-web.ps1` (`az login`, Node.js): builds the pages with `NEXT_PUBLIC_API_BASE` set to the API's address, reads the deployment token with `az` (never printed) and uploads with the Static Web Apps CLI 2.1.0. About 3 minutes. It warns if the API's `CORS_ORIGINS` does not include the pages' address |
 | Change the judges' passcode | `az containerapp secret set -n homechef -g rg-homechef --secrets demo-passcode=<new>`, then `az containerapp revision restart -n homechef -g rg-homechef --revision <active revision>` (a secret change needs a restart) |
 | Test the live site | `HC_PASSCODE=<passcode> apps/api/.venv/Scripts/python.exe scripts/smoke.py <site> <admin key>`. It calls the real AI 4 times (about USD 0.02 on the meter) and resets the demo data at the end |
 
@@ -41,7 +48,7 @@ The app reuses the Azure OpenAI, Cosmos DB and registry that already existed in 
   - a browser check in headless Edge: passcode gate (wrong code refused), all six pages, one real chat reply with "Handled by" in 3.9 s, the Sathi day sheet without the passcode.
 - AI meter after all of this: USD 0.021 of 3.00.
 
-**Cleanup after the competition.** `az group delete -n rg-homechef` removes only the app and its environment. **Never delete the `ainvio` group:** it holds other apps and the shared AI, database and registry. To remove HomeChef's data and images as well:
+**Cleanup after the competition.** `az group delete -n rg-homechef` removes only the app, its environment and the static web app. **Never delete the `ainvio` group:** it holds other apps and the shared AI, database and registry. To remove HomeChef's data and images as well:
 - `az cosmosdb sql database delete -a ainviocosmosdb -g ainvio -n homechef`
 - `az acr repository delete -n ainviotamregistry --repository homechef`
 
@@ -55,12 +62,13 @@ The whole project (building, testing and the competition demo) must cost **less 
 |---|---|---|
 | **Azure OpenAI** (the only cost that grows with use) | The app has a **hard limit, `LLM_BUDGET_USD=3.00`**, on the total AI cost. It prices the token usage of every call, keeps the total in Cosmos DB (restarts, redeploys and demo resets don't reset it), and pauses the assistant at the limit. The Settings page shows "AI budget used". The **agent team** (everyday agents on `hc-fast`, short prompts) costs about USD 0.003 per message on the real Azure bill, 53% less than one big agent (measured 2026-12-15). The meter is never below the bill (cached input at the full price, cache writes with Azure's surcharge), so the limit pauses the assistant after about 620 messages, which is about USD 1.9 of real spend. | at most USD 3 (about USD 1.9 real) |
 | **Cosmos DB** | **Free tier** (1000 RU/s and 25 GB free). If the portal says the free tier is already used in this subscription, choose **Serverless** instead (you pay per request: cents for a demo). **Never** choose Provisioned throughput without the free tier: its minimum of 400 RU/s is billed every hour, idle or not, and uses up USD 5 in about a week. | USD 0 (Serverless: cents) |
-| **Container Apps** | **Scale to zero** (`--min-replicas 0 --max-replicas 1`) with 0.25 vCPU / 0.5 GiB. The monthly free grant of 180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests per subscription covers about 200 awake hours a month. | USD 0 |
+| **Container Apps** | **Scale to zero** (`--min-replicas 0 --max-replicas 1`) with 0.5 vCPU / 1 GiB (0.25 / 0.5 until 2026-12-17). The monthly free grant of 180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests per subscription covers about **100 awake hours** a month at this size (200 at the old size). The environment has only the Consumption profile: no management fee (that applies only to Dedicated profiles, private endpoints or planned maintenance). | USD 0 |
+| **Static Web Apps** | **Free** plan: the web pages only (no functions, no custom domain needed). | USD 0 |
 | **Container registry** | Use the registry **you already have** (`--registry-server`), so `up` doesn't create another one (Basic tier costs about USD 0.167 a day). Builds in the registry are billed per second of build time, a small amount per deploy. | your existing registry |
 | **Logs** | Create the environment with `--logs-destination none`: no Log Analytics workspace. Live logs still work (`az containerapp logs show`). | USD 0 |
 | `scripts/check-azure.py` | one tiny call per AI deployment | less than 1 cent |
 
-**Cold start.** With scale to zero, the first visit after a few idle minutes waits some seconds while the app starts. Before a judging session, open the site once. Or set `--min-replicas 1` for that day only and back to `0` afterwards: an always-on replica uses up the free grant within days.
+**Cold start.** With scale to zero, the API sleeps after 5–8 idle minutes, and the next request waits while it starts. Measured on 2026-12-17: 44 s at 0.25 vCPU, of which the app itself is about 14 s; the rest is the platform (wake-up, image pull, loading the data from Cosmos DB). The static pages appear at once and show "Waking up HomeChef…" meanwhile. Measured again on 2026-12-17 after the change, from a sleeping API: page visible after 0.7 s, the notice after 3.0 s, the API ready after 45.2 s. The bigger server (0.5 vCPU) did not shorten the total, because the platform part dominates; it costs nothing within the free grant. Before an important session, open the site once. Or set `--min-replicas 1` for that day only and back to `0` afterwards: an always-on replica costs about USD 6 a month after the free grant, more than the USD 5 rule allows.
 
 **After the competition:** `az group delete -n $RG` removes everything in that group and stops its costs. For the live deployment, that group is `rg-homechef` only; see "Cleanup after the competition" above, and never delete the shared `ainvio` group.
 

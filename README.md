@@ -121,7 +121,10 @@ apps/api/.venv/Scripts/python.exe scripts/smoke.py http://localhost:8000     # e
 
 One container on **Azure Container Apps** in **Southeast Asia**, scaled to zero when idle. The whole project is planned to stay under USD 5 on Azure. See [docs/prototype/DEPLOY.md](docs/prototype/DEPLOY.md).
 
-**Live since 17 December 2026:** https://homechef.whitebeach-10f5e59c.southeastasia.azurecontainerapps.io (demo passcode required). To redeploy after a change, run `scripts/redeploy.ps1`.
+**Live since 17 December 2026:** https://blue-mud-04657e000.5.azurestaticapps.net (demo passcode required).
+- The web pages are on Azure Static Web Apps (Free), so they load at once.
+- The API sleeps when idle to keep costs near zero; the pages show "Waking up HomeChef…" while it starts.
+- To redeploy after a change, run `scripts/redeploy.ps1` (the API), then `scripts/deploy-web.ps1` (the pages).
 
 For a local container:
 
