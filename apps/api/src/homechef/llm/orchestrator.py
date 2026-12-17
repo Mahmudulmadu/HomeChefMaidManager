@@ -129,6 +129,7 @@ def _specialist(spec: AgentSpec):
         instructions = agent_instructions(key=spec.key, label=spec.label, purpose=spec.purpose,
                                           household_name=turn.household_name, snapshot=turn.snapshot,
                                           note=step["note"] + _done_note(replies))
+        turn.ctx.agent = spec.key  # the steps it takes are shown as this agent's (ToolContext.trace)
         try:
             loop = tool_loop(spec.route, instructions, history_items(turn.history, turn.user_text),
                              list(tools_for(spec.key)), turn.ctx, max_calls=min(MAX_AGENT_CALLS, MAX_TURN_CALLS - used),

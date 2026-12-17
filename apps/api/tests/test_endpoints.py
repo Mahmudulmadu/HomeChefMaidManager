@@ -82,7 +82,7 @@ def test_recipes_and_staff(client):
 def test_chat_and_approvals_list(client):
     out = client.post("/api/chat", json={"conversation_id": None, "message": "What expires soon?"}).json()
     assert set(out) == {"conversation_id", "message"}
-    assert set(out["message"]) == {"id", "role", "text", "cards", "agents", "created_at"}
+    assert set(out["message"]) == {"id", "role", "text", "cards", "agents", "steps", "created_at"}
     hist = client.get(f"/api/chat/{out['conversation_id']}").json()
     assert hist["conversation_id"] == out["conversation_id"] and len(hist["messages"]) == 2
     assert client.get("/api/chat/999").status_code == 404

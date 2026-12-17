@@ -17,6 +17,9 @@ import json
 import logging
 import os
 import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol
@@ -94,26 +97,44 @@ class FileSpendStore:
 class CosmosSpendStore:
     """One document in the app's Cosmos DB container; demo reset keeps it."""
 
-    NAME = "llm-spend"
+    def __init__(self, name: str = "llm-spend") -> None:
+        self.name = name
 
     def load(self) -> dict[str, Any] | None:
         from .. import cosmos_store
 
-        return cosmos_store.read_meta(self.NAME)
+        return cosmos_store.read_meta(self.name)
 
     def save(self, state: dict[str, Any]) -> None:
         from .. import cosmos_store
 
-        cosmos_store.write_meta(self.NAME, state)
+        cosmos_store.write_meta(self.name, state)
 
 
-def store_for(database_url: str, use_cosmos: bool) -> SpendStore:
+def store_for(database_url: str, use_cosmos: bool, name: str = "llm-spend") -> SpendStore:
+    """Where a small bookkeeping record lives: Cosmos DB, a JSON file next to the SQLite file, or memory."""
     if use_cosmos:
-        return CosmosSpendStore()
+        return CosmosSpendStore(name)
     prefix = "sqlite:///"
     if database_url.startswith(prefix) and ":memory:" not in database_url:
-        return FileSpendStore(Path(database_url[len(prefix):]).parent / "llm-spend.json")
+        return FileSpendStore(Path(database_url[len(prefix):]).parent / f"{name}.json")
     return MemorySpendStore()
+
+
+# The AI cost of the current request, for the per-visitor allowance (allowance.py). A context variable, so
+# concurrent requests in other threads never add to each other's total.
+_request_cost: ContextVar[list[float] | None] = ContextVar("request_cost", default=None)
+
+
+@contextmanager
+def track_cost() -> Iterator[list[float]]:
+    """Collect the cost of every AI call made inside the block: `with track_cost() as cost: ...; cost[0]`."""
+    bucket = [0.0]
+    token = _request_cost.set(bucket)
+    try:
+        yield bucket
+    finally:
+        _request_cost.reset(token)
 
 
 class SpendMeter:
@@ -143,6 +164,9 @@ class SpendMeter:
     def record(self, usage: Any, price_in: float, price_out: float) -> float:
         """Add one call's cost (prices in USD per 1M tokens). Returns the cost of the call."""
         cost = call_cost(usage, price_in, price_out)
+        bucket = _request_cost.get()
+        if bucket is not None:
+            bucket[0] += cost
         with self._lock:
             self.spent_usd += cost
             self.calls += 1

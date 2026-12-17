@@ -5,6 +5,7 @@ import { RotateCcw, Save } from "lucide-react";
 import * as api from "@/lib/api";
 import type { Household } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
+import { formatLongDay } from "@/lib/dates";
 import { t } from "@/lib/strings";
 import { Button, Card, ErrorState, Field, Loading, PageTitle, Pill, SectionTitle, inputClass } from "@/components/ui";
 import { MemoryCard } from "@/components/MemoryCard";
@@ -163,6 +164,70 @@ function PasscodeSection() {
   );
 }
 
+function forgetChat() {
+  try {
+    window.localStorage.removeItem(CHAT_KEY);
+  } catch {
+    // ignore blocked storage
+  }
+}
+
+/** The sample data's date, this visitor's AI use today, and Start over (for everyone, with a confirm). */
+function DemoStatus({ onReset }: { onReset: () => void }) {
+  const info = useApi(api.getDemoInfo);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+
+  async function startOver() {
+    if (!window.confirm(t.settings.startOverConfirm)) return;
+    setBusy(true);
+    setMessage(null);
+    try {
+      await api.startOver();
+      forgetChat();
+      setMessage({ ok: true, text: t.settings.startOverDone });
+      info.reload();
+      onReset();
+      api.notifyDataChanged();
+    } catch (err) {
+      setMessage({ ok: false, text: api.errorText(err) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (info.loading && !info.data) return <Loading />;
+  if (info.error) return <ErrorState message={info.error} onRetry={info.reload} />;
+  if (!info.data) return null;
+  const d = info.data;
+  return (
+    <div className="space-y-4">
+      <p className="text-stone-700">
+        {d.seeded_on ? t.settings.demoData(formatLongDay(d.seeded_on)) : null} {d.daily_reset ? t.settings.demoDaily(d.timezone) : null}
+      </p>
+      <div>
+        <p className="text-sm text-stone-500">{t.settings.aiToday}</p>
+        <p className="font-medium text-stone-900">{t.settings.aiTodayValue(d.allowance.requests, d.allowance.requests_limit)}</p>
+        <p className="mt-1 text-sm text-stone-500">{t.settings.aiTodayHelp(d.allowance.resets)}</p>
+      </div>
+      {d.visitor_reset ? (
+        <div className="space-y-2">
+          <p className="text-sm text-stone-600">{t.settings.startOverHelp}</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button variant="secondary" busy={busy} disabled={busy} onClick={startOver}>
+              {busy ? null : <RotateCcw className="h-4 w-4" aria-hidden />}
+              {busy ? t.settings.startingOver : t.settings.startOver}
+            </Button>
+            <p aria-live="polite" role={message && !message.ok ? "alert" : undefined} className={message?.ok ? "text-emerald-800" : "text-red-700"}>
+              {message?.text}
+            </p>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function DemoReset() {
   const [key, setKey] = useState("");
   const [busy, setBusy] = useState(false);
@@ -174,11 +239,7 @@ function DemoReset() {
     setMessage(null);
     try {
       await api.resetDemo(key);
-      try {
-        window.localStorage.removeItem(CHAT_KEY);
-      } catch {
-        // ignore blocked storage
-      }
+      forgetChat();
       setMessage({ ok: true, text: t.settings.resetDone });
     } catch (err) {
       setMessage({ ok: false, text: api.errorText(err) });
@@ -238,7 +299,13 @@ export function SettingsView() {
 
       <Card aria-labelledby="demo-title">
         <SectionTitle id="demo-title">{t.settings.demo}</SectionTitle>
-        <DemoReset />
+        <DemoStatus onReset={household.reload} />
+        <details className="mt-5 border-t border-stone-100 pt-3">
+          <summary className="cursor-pointer select-none text-sm font-medium text-stone-600">{t.settings.ownerReset}</summary>
+          <div className="mt-3">
+            <DemoReset />
+          </div>
+        </details>
       </Card>
 
       <Card aria-labelledby="about-title">

@@ -194,6 +194,10 @@ class ToolContext:
     # The employer's messages in this chat. add_expense records only an amount stated there (see
     # _stated_amounts). Empty when the tools are not called from the chat (tests, scripts): no check then.
     employer_text: str = ""
+    # The agent of the team now working (orchestrator) and every step taken in this turn, in order:
+    # {"agent", "tool", "ok"} plus "target" for a handoff. Saved with the reply and shown under it (step_dict).
+    agent: str = ""
+    trace: list[dict[str, Any]] = field(default_factory=list)
 
 
 def _date_or_today(value: Any, today: date) -> date:
@@ -513,6 +517,62 @@ HANDLERS = {
 }
 
 assert set(HANDLERS) == TOOL_NAMES
+
+# What each tool did, in the employer's words: the "Show steps" list under a chat reply.
+TOOL_LABELS = {
+    "get_today": "Read today's overview",
+    "get_expiring_items": "Checked food about to expire",
+    "search_inventory": "Searched the kitchen stock",
+    "search_recipes": "Searched recipes (allergens left out)",
+    "get_meal_plan": "Read the meal plan",
+    "get_grocery_list": "Read the grocery list",
+    "get_staff_summary": "Read staff attendance",
+    "explain_calculation": "Worked out a pay breakdown",
+    "adjust_inventory": "Updated the kitchen stock",
+    "add_grocery_items": "Added to the grocery list",
+    "record_attendance": "Recorded attendance",
+    "plan_meals": "Made a meal plan card for your approval",
+    "propose_salary_settlement": "Made a salary card for your approval",
+    "get_tasks": "Read the task list",
+    "add_task": "Added a task",
+    "set_task_done": "Updated a task",
+    "suggest_memory": "Made a memory card for your approval",
+    "forget_memory": "Made a forget card for your approval",
+    "get_events": "Read the calendar",
+    "add_event": "Added an event",
+    "plan_event": "Made an event plan card for your approval",
+    "get_budget": "Checked the budget",
+    "get_expenses": "Read the spending list",
+    "add_expense": "Recorded an expense",
+    "set_budget": "Set a monthly budget",
+}
+
+assert set(TOOL_LABELS) == TOOL_NAMES
+
+
+def step_dict(raw: Any) -> dict[str, Any] | None:
+    """One saved step for the API: the agent's name and what it did. None for anything unknown.
+
+    An empty agent is the single-agent mode (AGENT_MODE=single), shown as "HomeChef".
+    """
+    from .team import AGENTS
+
+    if not isinstance(raw, dict):
+        return None
+    key = str(raw.get("agent") or "")
+    if key and key not in AGENTS:
+        return None
+    tool = str(raw.get("tool") or "")
+    if tool == "handoff":
+        target = AGENTS.get(str(raw.get("target") or ""))
+        if target is None:
+            return None
+        action = f"Passed the request to the {target.label} agent"
+    elif tool in TOOL_LABELS:
+        action = TOOL_LABELS[tool]
+    else:
+        return None
+    return {"agent": AGENTS[key].label if key else "HomeChef", "action": action, "ok": bool(raw.get("ok"))}
 
 
 def dispatch(ctx: ToolContext, name: str, arguments: dict[str, Any]) -> dict[str, Any]:

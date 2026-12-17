@@ -6,6 +6,8 @@ from typing import Any
 
 from fastapi import APIRouter, Request
 
+from .. import allowance
+from ..llm.spend import track_cost
 from ..models import Household
 from ..schemas import AskRequest, AskResponse, DaySheet
 from ..security import ai_rate_limit, limiter
@@ -33,4 +35,8 @@ def ask(token: str, body: AskRequest, request: Request, session: SessionDep) -> 
         from ..errors import ServiceError
 
         raise ServiceError("message must not be empty", 422)
-    return sathi.ask(session, worker, body.conversation_id, question)
+    visitor = allowance.begin(request)
+    with track_cost() as cost:
+        result = sathi.ask(session, worker, body.conversation_id, question)
+    allowance.finish(visitor, cost[0])
+    return result

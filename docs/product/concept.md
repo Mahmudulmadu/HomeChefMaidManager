@@ -218,7 +218,7 @@ Since the goal is an AI agent rather than just a basic chatbot, the system shoul
 | Semantic retrieval | Optional vector database for recipes and household knowledge |
 | Notifications | Push notifications, email, or supported messaging integrations |
 | Scheduling | Background workers and scheduled jobs |
-| Deployment | Azure or AWS |
+| Deployment | Azure |
 
 The most important architectural decision is to use the LLM for understanding, planning, and coordinating tasks, while using normal application code for salary calculations, expense totals, attendance records, reminders, and other operations that need predictable results.
 

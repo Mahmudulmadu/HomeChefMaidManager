@@ -11,13 +11,16 @@ from typing import Any
 
 from fastapi import APIRouter, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from sqlmodel import Session
+from starlette.concurrency import run_in_threadpool
 
 from . import __version__, cosmos_store, db
+from .allowance import DailyAllowance, set_allowance
 from .api import brief, budget, chat, core, demo, events, kitchen, memory, sathi, staff, tasks
 from .config import Settings, set_settings
+from .demo_state import DemoState, get_state, set_state
 from .errors import ServiceError
 from .llm import client as llm_client
 from .llm.spend import SpendMeter, store_for
@@ -45,6 +48,8 @@ def create_app(settings: Settings | None = None, cosmos_container: Any | None = 
     db.init_engine(_fresh_cache_url(settings) if use_cosmos else settings.database_url)
     llm_client.reset(settings.daily_call_cap)
     limiter.reset()
+    set_allowance(None)
+    set_state(None)
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
@@ -60,15 +65,35 @@ def create_app(settings: Settings | None = None, cosmos_container: Any | None = 
         meter.load()  # the saved total: restarts and redeploys never reset the AI budget
         llm_client.set_meter(meter)
         log.info("AI budget: %.4f of %.2f USD used", meter.spent_usd, meter.budget_usd)
+        visitors = DailyAllowance(store_for(settings.database_url, use_cosmos, name="llm-daily-usage"))
+        visitors.load()  # saved too: scaling to zero does not give anyone a new allowance
+        set_allowance(visitors)
+        state = DemoState(store_for(settings.database_url, use_cosmos, name="demo-state"))
+        state.load()
+        set_state(state)
         with Session(db.get_engine()) as session:
-            if seed(session):
-                log.info("seeded the demo household")
+            seeded = seed(session)
+        if seeded or not state.seeded_on:
+            log.info("seeded the demo household" if seeded else "demo data date recorded")
+            state.mark_seeded()
+        elif state.refresh_if_stale():
+            log.info("fresh demo data for today")
         yield
 
     app = FastAPI(title="HomeChef API", version=__version__, lifespan=lifespan,
                   description="HomeChef AI API. Author: Md. Mahmudul Hasan.")
     app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_credentials=False,
                        allow_methods=["*"], allow_headers=["*"])
+
+    @app.middleware("http")
+    async def _fresh_demo_day(request: Request, call_next: Any) -> Response:
+        # DEMO_DAILY_RESET: the first API request of a new day starts from fresh sample data.
+        if settings.demo_daily_reset and request.url.path.startswith("/api/") and get_state().is_stale():
+            try:
+                await run_in_threadpool(get_state().refresh_if_stale)
+            except Exception:  # noqa: BLE001 - the request goes on with yesterday's data
+                log.exception("daily demo refresh failed")
+        return await call_next(request)
 
     @app.exception_handler(ServiceError)
     async def _service_error(_request: Request, exc: ServiceError) -> JSONResponse:

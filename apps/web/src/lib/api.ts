@@ -12,6 +12,7 @@ import type {
   ChatReply,
   Conversation,
   DaySheet,
+  DemoInfo,
   EventCreate,
   EventTask,
   EventTaskCreate,
@@ -261,3 +262,6 @@ export const askSathi = (token: string, conversation_id: number | null, message:
 // Demo
 export const resetDemo = (adminKey: string) =>
   request<{ ok: true }>("/api/demo/reset", { method: "POST", headers: { "X-Admin-Key": adminKey } });
+/** Fresh sample data for everyone, with the passcode (at most once in 5 minutes). */
+export const startOver = () => request<{ ok: true }>("/api/demo/start-over", { method: "POST" });
+export const getDemoInfo = () => request<DemoInfo>("/api/demo/info");

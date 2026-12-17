@@ -9,6 +9,7 @@ import { formatLongDay } from "@/lib/dates";
 import { formatQty } from "@/lib/units";
 import { t } from "@/lib/strings";
 import { cx } from "@/components/ui";
+import { SampleDataNote } from "@/components/AppShell";
 
 // Task ticks live only in this browser and are never sent to the server.
 function ticksKey(token: string, date: string) {
@@ -396,6 +397,7 @@ export function SathiView() {
   return (
     <div className="min-h-dvh bg-[#faf7f2] text-lg leading-relaxed text-stone-800">
       <main className="mx-auto max-w-2xl px-4 pb-16 pt-4">
+        <SampleDataNote />
         {token ? (
           <SathiLoader key={token} token={token} />
         ) : (

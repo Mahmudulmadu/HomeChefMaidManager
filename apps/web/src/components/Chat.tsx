@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { AlertCircle, ChefHat, Loader2, Network, RotateCcw, Send, Sparkles } from "lucide-react";
+import { AlertCircle, CheckCircle2, ChefHat, Loader2, Network, RotateCcw, Send, Sparkles, XCircle } from "lucide-react";
 import * as api from "@/lib/api";
 import type { ApprovalCard as Card, ChatMessage } from "@/lib/types";
 import { t } from "@/lib/strings";
@@ -169,6 +169,28 @@ export function Chat() {
                     </span>
                   ))}
                 </p>
+              ) : null}
+              {m.role === "assistant" && m.steps?.length ? (
+                <details className="mt-1 text-xs text-stone-500">
+                  <summary className="cursor-pointer select-none py-1 font-medium text-brand-700 hover:text-brand-800">
+                    {t.chat.showSteps(m.steps.length)}
+                  </summary>
+                  <ol className="mt-1 space-y-1 border-l-2 border-stone-100 pl-3">
+                    {m.steps.map((s, i) => (
+                      <li key={i} className="flex items-start gap-1.5">
+                        {s.ok ? (
+                          <CheckCircle2 className="mt-px h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden />
+                        ) : (
+                          <XCircle className="mt-px h-3.5 w-3.5 shrink-0 text-red-600" aria-hidden />
+                        )}
+                        <span>
+                          <span className="font-medium text-stone-700">{s.agent}:</span> {s.action}
+                          {s.ok ? null : <span className="text-red-700"> ({t.chat.stepNotDone})</span>}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </details>
               ) : null}
             </div>
             {m.cards.length > 0 ? (

@@ -272,6 +272,9 @@ class Message(SQLModel, table=True):
     # The agents of the team that wrote this reply, in order (llm/team.py); empty for user messages.
     agents: list[str] = Field(default_factory=list,
                               sa_column=Column(JSON, nullable=False, server_default="[]"))
+    # The steps the team took for this reply: {"agent", "tool", "ok"} (+ "target" for a handoff).
+    steps: list[dict[str, Any]] = Field(default_factory=list,
+                                        sa_column=Column(JSON, nullable=False, server_default="[]"))
     created_at: datetime = Field(default_factory=utc_now)
 
 

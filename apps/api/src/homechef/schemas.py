@@ -408,12 +408,39 @@ class AgentTag(BaseModel):
     label: str
 
 
+class Allowance(BaseModel):
+    """A visitor's AI use today (allowance.py); a limit of 0 means no limit."""
+
+    requests: int
+    requests_limit: int
+    usd: float
+    usd_limit: float
+    resets: str
+
+
+class DemoInfo(BaseModel):
+    seeded_on: str
+    daily_reset: bool
+    visitor_reset: bool
+    timezone: str
+    allowance: Allowance
+
+
+class AgentStep(BaseModel):
+    """One step the team took for a reply: which agent, what it did, and whether it worked."""
+
+    agent: str
+    action: str
+    ok: bool
+
+
 class ChatMessage(BaseModel):
     id: int
     role: Literal["user", "assistant"]
     text: str
     cards: list[ApprovalCard]
     agents: list[AgentTag] = []
+    steps: list[AgentStep] = []
     created_at: str
 
 

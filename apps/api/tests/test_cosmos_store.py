@@ -137,7 +137,10 @@ def test_demo_reset_clears_and_reseeds_cosmos(boot):
     client.post(f"/api/approvals/{card['id']}/approve")
     assert container.types() != fresh
     assert client.post("/api/demo/reset", headers={"X-Admin-Key": ADMIN_KEY}).json() == {"ok": True}
-    assert container.types() == fresh
+    after = container.types()
+    # Bookkeeping stays (the chat added the visitor allowance); the data is the fresh sample again.
+    assert after.pop("meta") == fresh.pop("meta") + 1
+    assert after == fresh
 
 
 def test_ai_spend_total_survives_demo_reset_and_restart(boot):
@@ -149,8 +152,8 @@ def test_ai_spend_total_survives_demo_reset_and_restart(boot):
     first = boot(container)
     llm_client.get_meter().record(SimpleNamespace(input_tokens=100_000, output_tokens=10_000), 2.0, 10.0)
     assert first.get("/api/health").json()["ai_spent_usd"] == 0.3
-    assert container.types()[cosmos_store.META_TYPE] == 1
+    assert container.types()[cosmos_store.META_TYPE] == 2  # the spend total and the demo's seeded day
     assert first.post("/api/demo/reset", headers={"X-Admin-Key": ADMIN_KEY}).json() == {"ok": True}
-    assert container.types()[cosmos_store.META_TYPE] == 1  # demo reset keeps the spend total
+    assert container.types()[cosmos_store.META_TYPE] == 2  # demo reset keeps the spend total
     second = boot(container)  # a new process loads the saved total
     assert second.get("/api/health").json()["ai_spent_usd"] == 0.3

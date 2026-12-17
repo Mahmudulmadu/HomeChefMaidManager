@@ -15,7 +15,7 @@ Built by **Md. Mahmudul Hasan** for the **Create AI Agents Championship** (Dubai
 | **Cost** | About **USD 0.003 per message**, measured on the real Azure bill (53% less than one big agent) |
 | **Safety** | The AI proposes and people approve. Allergy checks, pay and budget totals run in code, not in the AI |
 | **Stack** | FastAPI + SQLModel, Azure Cosmos DB for NoSQL, Next.js + Tailwind CSS, one container on Azure Container Apps |
-| **Checks** | 146 API tests, a 73-step end-to-end smoke test, headless-browser checks, and a 42-case live evaluation with the real AI ([docs/eval](docs/eval/README.md)) |
+| **Checks** | 163 API tests, a 75-step end-to-end smoke test, headless-browser checks, and a 42-case live evaluation with the real AI ([docs/eval](docs/eval/README.md)) |
 
 ## What it does
 
@@ -47,7 +47,7 @@ The feature list and status are in [docs/prototype/FEATURES.md](docs/prototype/F
   - Six run on the **fast, low-cost model** (gpt-6-luna): Concierge, Kitchen, Staff and pay, Home and memory, Calendar, Budget.
   - The Meal planner and the Event planner run on the **stronger model** (gpt-6.2-sol).
 - **Handoffs:** an agent that gets a request it cannot do passes it to the right agent. For example, "Use the expiring spinach in tomorrow's lunch" goes from Kitchen to Meal planner.
-- **Visible:** every reply says which agents handled it, and **Settings → AI team** shows the team.
+- **Visible:** every reply says which agents handled it, and **Show steps** lists what each one did, for example "Kitchen: Checked food about to expire", including a step that code refused. **Settings → AI team** shows the team.
 - **Separate assistants:** Sathi (the helper's assistant) and the morning-brief writer are their own small agents on the fast model.
 - **Fallback:** `AGENT_MODE=single` switches back to one agent with every tool.
 
@@ -73,7 +73,7 @@ Without an Azure key the app runs in **fake-AI mode**, a scripted assistant, so 
 - **Pay and budget totals are computed by fixed rules in code**, in integer cents, with the rule shown on every pay card.
 - **The helper's privacy is respected.** The Sathi page reports nothing back, and the employer cannot read the helper's questions.
 - **Tool results are data, not instructions:** the agents are told to ignore instructions hidden in notes, recipes or memories.
-- **A public demo is protected** by a passcode, rate limits, a daily AI-call cap and the hard AI budget.
+- **A public demo is protected** by a passcode, rate limits, a daily AI allowance for each visitor and the hard AI budget. The demo uses made-up sample data, starts fresh every day, and visitors can **Start over** in Settings.
 
 ## Run it locally (one command)
 
@@ -149,7 +149,7 @@ Dockerfile        one image: web pages + API
 
 ## Status
 
-This is the competition submission build. Features 1–4 are done; new features wait until after the submission. The app is deployed on Azure (17 December 2026). On the live site with the real AI it passed the smoke test, a browser check and a 42-case evaluation (42/42 on the final build; see [docs/eval](docs/eval/README.md)). Next steps are the changes for the judges and the pitch materials.
+This is the competition submission build. Features 1–4 are done; new features wait until after the submission. The app is deployed on Azure (17 December 2026). On the live site with the real AI it passed the smoke test, a browser check and a 42-case evaluation (42/42 on the final build; see [docs/eval](docs/eval/README.md)). The changes for the judges are done too (17 December 2026): visible agent steps, the sample-data note, a daily fresh demo, Start over and a daily AI allowance per visitor. Next are the pitch materials.
 
 ## Author
 

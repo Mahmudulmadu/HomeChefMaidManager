@@ -18,7 +18,12 @@ export interface MemoryDetails { text: string; category: MemoryCategory; action?
 export interface ApprovalCard { id: number; kind: "meal_plan" | "salary_settlement" | "memory" | "event_plan"; status: "pending" | "approved" | "rejected"; title: string; summary: string; details: MealPlanDetails | PayBreakdown | MemoryDetails | EventPlanDetails; created_at: string; decided_at: string | null }
 /** An agent of HomeChef's team that worked on a reply (in order; empty for the user's messages). */
 export interface AgentTag { key: string; label: string }
-export interface ChatMessage { id: number; role: "user" | "assistant"; text: string; cards: ApprovalCard[]; agents: AgentTag[]; created_at: string }
+/** One step the team took for a reply: the agent's name, what it did, and whether it worked. */
+export interface AgentStep { agent: string; action: string; ok: boolean }
+export interface ChatMessage { id: number; role: "user" | "assistant"; text: string; cards: ApprovalCard[]; agents: AgentTag[]; steps?: AgentStep[]; created_at: string }
+/** A visitor's AI use today; a limit of 0 means no limit. */
+export interface Allowance { requests: number; requests_limit: number; usd: number; usd_limit: number; resets: string }
+export interface DemoInfo { seeded_on: string; daily_reset: boolean; visitor_reset: boolean; timezone: string; allowance: Allowance }
 /** tier "fast": the low-cost model; "strong": the planning model. */
 export interface AgentInfo { key: string; label: string; purpose: string; tier: "fast" | "strong"; tools: string[] }
 export interface AgentTeam { mode: "multi" | "single"; llm_mode: string; agents: AgentInfo[] }

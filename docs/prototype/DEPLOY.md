@@ -29,16 +29,18 @@ The app reuses the Azure OpenAI, Cosmos DB and registry that already existed in 
 | Cosmos DB for NoSQL | `ainviocosmosdb` | `ainvio` (existing, shared) | **Serverless**; database `homechef`, container `items` |
 | Container registry | `ainviotamregistry` | `ainvio` (existing, shared) | Basic; repository `homechef`, tags `<commit>-<yyyyMMdd-HHmm>` |
 
-**Secrets in the app:** `aoai-key`, `cosmos-key`, `admin-key` (the same value as `ADMIN_KEY` in `.env`), `demo-passcode` (the owner has it), and the registry password that `az` stored. **Settings:** `LLM_MODE=azure`, `LLM_BUDGET_USD=3.00`, `LLM_DAILY_CALL_CAP=400`, `LLM_REASONING_EFFORT=low`, `DEMO_TIMEZONE=UTC`, `COSMOS_DATABASE=homechef`, `COSMOS_CONTAINER=items`, `CORS_ORIGINS=https://blue-mud-04657e000.5.azurestaticapps.net` (the API accepts browser calls only from the static pages).
+**Secrets in the app:** `aoai-key`, `cosmos-key`, `admin-key` (the same value as `ADMIN_KEY` in `.env`), `demo-passcode` (the owner has it), and the registry password that `az` stored. **Settings:** `LLM_MODE=azure`, `LLM_BUDGET_USD=3.00`, `LLM_DAILY_CALL_CAP=400`, `LLM_REASONING_EFFORT=low`, `DEMO_TIMEZONE=UTC`, `COSMOS_DATABASE=homechef`, `COSMOS_CONTAINER=items`, `CORS_ORIGINS=https://blue-mud-04657e000.5.azurestaticapps.net` (the API accepts browser calls only from the static pages), `DEMO_DAILY_RESET=1` (since 2026-12-17: fresh sample data every day at midnight UTC). The visitor allowance uses its defaults: 60 AI requests and USD 0.25 per visitor per UTC day (PROTOTYPE.md §12).
+
+**Bookkeeping documents in Cosmos DB** (kept by every demo reset): `meta-llm-spend` (the AI spend total), `meta-llm-daily-usage` (each visitor's AI use today, by salted hash) and `meta-demo-state` (the day the sample data was seeded).
 
 **How it was deployed.** The image was built with the local Docker (free) and pushed to the existing registry. The app was then created from that image with `az containerapp create --image …`, not with `az containerapp up`, so nothing builds in the registry and no new registry can be created by mistake.
 
 | Task | How |
 |---|---|
-| Redeploy after a code change | `scripts/redeploy.ps1` (Docker Desktop running, `az login`): builds, pushes, switches the app to the new image and checks `/api/health`. About 1–2 minutes. **Then** `scripts/deploy-web.ps1` if the web pages changed |
+| Redeploy after a code change | `scripts/redeploy.ps1` (Docker Desktop running, `az login`): builds, pushes, switches the app to the new image and checks `/api/health`. About 1–2 minutes (5 when the image's lower layers change). `-SetEnv "NAME=value"` also adds or changes plain settings in the same revision. **Then** `scripts/deploy-web.ps1` if the web pages changed |
 | Deploy the web pages | `scripts/deploy-web.ps1` (`az login`, Node.js): builds the pages with `NEXT_PUBLIC_API_BASE` set to the API's address, reads the deployment token with `az` (never printed) and uploads with the Static Web Apps CLI 2.1.0. About 3 minutes. It warns if the API's `CORS_ORIGINS` does not include the pages' address |
 | Change the judges' passcode | `az containerapp secret set -n homechef -g rg-homechef --secrets demo-passcode=<new>`, then `az containerapp revision restart -n homechef -g rg-homechef --revision <active revision>` (a secret change needs a restart) |
-| Test the live site | `HC_PASSCODE=<passcode> apps/api/.venv/Scripts/python.exe scripts/smoke.py <site> <admin key>`. It calls the real AI 4 times (about USD 0.02 on the meter) and resets the demo data at the end |
+| Test the live site | `HC_PASSCODE=<passcode> apps/api/.venv/Scripts/python.exe scripts/smoke.py <site> <admin key>`. It calls the real AI 4 times (about USD 0.02 on the meter) and resets the demo data at the end. It sends the admin key, so its requests are not counted in the visitor allowance |
 
 **Checked on 2026-12-17:**
 - `check-azure.py`: Cosmos DB and both AI deployments OK.
@@ -47,6 +49,14 @@ The app reuses the Azure OpenAI, Cosmos DB and registry that already existed in 
   - smoke 60/60, in 32 s (Azure mode skips the 13 checks that depend on the fake model's exact wording);
   - a browser check in headless Edge: passcode gate (wrong code refused), all six pages, one real chat reply with "Handled by" in 3.9 s, the Sathi day sheet without the passcode.
 - AI meter after all of this: USD 0.021 of 3.00.
+
+**Checked again on 2026-12-17, after the demo guards (PROTOTYPE.md §12):**
+- 163 API tests; locally in fake mode: smoke 75/75 and the browser check below.
+- The live site (image `1f6cfa6-dirty-20261217-1628`, `DEMO_DAILY_RESET=1`):
+  - smoke 63/63 (USD 0.021 on the meter); the owner's run was not counted in the allowance;
+  - a browser check on the static pages: the new passcode text, the sample-data note (employer pages and Sathi), "Show steps" under a real reply ("Kitchen: Checked food about to expire", 3.4 s), the Settings Demo card, Start over, and the 5-minute cool-down;
+  - that browser visit counted 2 AI requests and USD 0.0005 in the visitor allowance.
+- AI meter after all checks so far: USD 0.325 of 3.00.
 
 **Cleanup after the competition.** `az group delete -n rg-homechef` removes only the app, its environment and the static web app. **Never delete the `ainvio` group:** it holds other apps and the shared AI, database and registry. To remove HomeChef's data and images as well:
 - `az cosmosdb sql database delete -a ainviocosmosdb -g ainvio -n homechef`
@@ -60,7 +70,7 @@ The whole project (building, testing and the competition demo) must cost **less 
 
 | Item | How it stays cheap | Expected cost |
 |---|---|---|
-| **Azure OpenAI** (the only cost that grows with use) | The app has a **hard limit, `LLM_BUDGET_USD=3.00`**, on the total AI cost. It prices the token usage of every call, keeps the total in Cosmos DB (restarts, redeploys and demo resets don't reset it), and pauses the assistant at the limit. The Settings page shows "AI budget used". The **agent team** (everyday agents on `hc-fast`, short prompts) costs about USD 0.003 per message on the real Azure bill, 53% less than one big agent (measured 2026-12-15). The meter is never below the bill (cached input at the full price, cache writes with Azure's surcharge), so the limit pauses the assistant after about 620 messages, which is about USD 1.9 of real spend. | at most USD 3 (about USD 1.9 real) |
+| **Azure OpenAI** (the only cost that grows with use) | The app has a **hard limit, `LLM_BUDGET_USD=3.00`**, on the total AI cost. It prices the token usage of every call, keeps the total in Cosmos DB (restarts, redeploys and demo resets don't reset it), and pauses the assistant at the limit. The Settings page shows "AI budget used". The **agent team** (everyday agents on `hc-fast`, short prompts) costs about USD 0.003 per message on the real Azure bill, 53% less than one big agent (measured 2026-12-15). The meter is never below the bill (cached input at the full price, cache writes with Azure's surcharge), so the limit pauses the assistant after about 620 messages, which is about USD 1.9 of real spend. Since 2026-12-17 each visitor also has a **daily allowance** (60 AI requests or USD 0.25 per UTC day, saved in Cosmos DB), so no single visitor can use up the budget for the judges. `LLM_DAILY_CALL_CAP` (400 model calls a day for the whole app) is counted in memory only and starts again after each cold start; the budget and the visitor allowance are the limits that hold. | at most USD 3 (about USD 1.9 real) |
 | **Cosmos DB** | **Free tier** (1000 RU/s and 25 GB free). If the portal says the free tier is already used in this subscription, choose **Serverless** instead (you pay per request: cents for a demo). **Never** choose Provisioned throughput without the free tier: its minimum of 400 RU/s is billed every hour, idle or not, and uses up USD 5 in about a week. | USD 0 (Serverless: cents) |
 | **Container Apps** | **Scale to zero** (`--min-replicas 0 --max-replicas 1`) with 0.5 vCPU / 1 GiB (0.25 / 0.5 until 2026-12-17). The monthly free grant of 180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests per subscription covers about **100 awake hours** a month at this size (200 at the old size). The environment has only the Consumption profile: no management fee (that applies only to Dedicated profiles, private endpoints or planned maintenance). | USD 0 |
 | **Static Web Apps** | **Free** plan: the web pages only (no functions, no custom domain needed). | USD 0 |

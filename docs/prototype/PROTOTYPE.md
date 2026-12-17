@@ -50,6 +50,10 @@ The platform is Azure only: no other cloud or AI provider is named in code, comm
 | `CORS_ORIGINS` | `http://localhost:3000` | Comma-separated: `next dev`, and on Azure the static pages' address |
 | `STATIC_DIR` | `apps/api/static` (or `/app/static` in the image) | The exported web site; skipped if missing |
 | `DEMO_TIMEZONE` | `UTC` | Seed value of the household's time zone (a setting in the app) |
+| `VISITOR_DAILY_REQUESTS` | `60` | AI requests (chat, Ask Sathi, the brief) per visitor per UTC day; `0` = no limit. Over it: 429 with a friendly message; the rest of the app still works |
+| `VISITOR_DAILY_USD` | `0.25` | The same allowance in AI cost per visitor per UTC day (from the AI meter); `0` = no limit |
+| `DEMO_DAILY_RESET` | off | `1`: the first request of each new day (in `DEMO_TIMEZONE`) starts again from fresh sample data, so the dates always fit the calendar. On in the live deployment |
+| `DEMO_VISITOR_RESET` | on | Visitors may start again with fresh sample data (`POST /api/demo/start-over`, passcode, once in 5 minutes for everyone) |
 
 ## 4. Data (SQLModel tables; integer ids; money = integer minor units + ISO 4217 code)
 
@@ -83,7 +87,7 @@ The platform is Azure only: no other cloud or AI provider is named in code, comm
 
 Any conflict rejects the plan.
 
-**Seed (`homechef.seed`, idempotent; `POST /api/demo/reset` re-runs it).** Dates are relative to "today" in the household time zone, so the demo always looks fresh.
+**Seed (`homechef.seed`, idempotent; `POST /api/demo/reset` re-runs it).** Dates are relative to "today" in the household time zone, so the demo always looks fresh. The day it was seeded is saved (bookkeeping document `demo-state`); with `DEMO_DAILY_RESET=1` the data is seeded again on the first request of a later day, also when the app wakes up after a sleep (`homechef/demo_state.py`).
 - **Household:** "Alex & Sam's home", currency USD, city "Demo City", emergency number `+12025550100`. House notes (3 lines), including "Mia has a severe peanut allergy: keep peanut butter on the top shelf; wash hands and surfaces after using it."
 - **Members:** Alex (adult), Sam (adult, dislikes mushrooms), Mia (child, allergies `["peanut"]`).
 - **Staff:** Rosa, helper, `monthly_salary_minor` 60000 (USD 600.00), day off Sunday.
@@ -245,6 +249,8 @@ POST   /api/brief/today/generate           -> Brief                 (replaces to
 GET    /api/sathi/{token}/day-sheet        -> DaySheet              (404 for an unknown or inactive token)
 POST   /api/sathi/{token}/ask              {conversation_id: int|null, message: str(1..500)} -> {conversation_id, reply}
 POST   /api/demo/reset                     header X-Admin-Key -> {ok: true}
+POST   /api/demo/start-over                -> {ok: true}            (§12; 429 within 5 minutes of the last one)
+GET    /api/demo/info                      -> DemoInfo              (§12)
 ```
 
 **Shapes** (TypeScript notation; all money `*_minor` is an integer in the household currency):
@@ -786,6 +792,7 @@ Re-measured after the Budget agent joined (25 tools). The single agent's prompt 
 - `GET /api/agents` (passcode): `{mode, llm_mode, agents[{key, label, purpose, tier, tools}]}`.
 - Chat messages carry `agents[{key, label}]`, the agents that wrote the reply, in order. They are saved in `message.agents`, a new JSON column that the startup migration adds with the default `[]`.
 - **Chat:** every reply shows "Handled by Staff and pay", or "Kitchen → Meal planner" after a handoff.
+- Chat messages also carry `steps[{agent, action, ok}]` (added 2026-12-17): every tool an agent ran for the reply, and every handoff, in order and in plain words, for example "Kitchen: Checked food about to expire" or "Budget: Recorded an expense (not done)" when code refused it. The tool loop records them (`ToolContext.trace`); `message.steps` is a JSON column the startup migration adds with `[]`; `TOOL_LABELS` in `tools.py` gives each tool's words, and unknown entries are dropped. Under a reply, **Show steps (n)** opens the list.
 - **Settings:** an **AI team** card lists the eight agents with what they do and their model ("Fast model" or "Planning model"), and mentions Sathi and the brief writer.
 
 ### 11.5 Offline (fake) mode
@@ -806,3 +813,16 @@ Re-measured after the Budget agent joined (25 tools). The single agent's prompt 
   - the fallback to the Concierge, the call limit and the budget stop;
   - single-agent mode, the team endpoint, and the migration of old databases.
 - `scripts/smoke.py` checks the team list, that the Meal planner makes the meal plan, and (in offline mode) a two-part message.
+
+## 12. Demo guards for judges and visitors (added 2026-12-17)
+
+The live demo is shared by everyone who has the link, and its AI budget (`LLM_BUDGET_USD`) must last the whole competition. These guards keep it fair, current and affordable. None of them adds a feature to the product.
+
+- **Daily AI allowance per visitor** (`homechef/allowance.py`). Every AI request (chat, Ask Sathi, generating the brief) counts once for the visitor, with its cost from the AI meter (`spend.track_cost()`, a context variable, so concurrent requests never mix). A visitor is the network address, kept only as a salted hash (16 hex characters). Defaults: 60 requests and USD 0.25 per UTC day (`VISITOR_DAILY_REQUESTS`, `VISITOR_DAILY_USD`). Over either: 429 "You have used today's AI allowance for this demo, which protects the shared budget. It resets at 00:00 UTC. Everything else in the app still works." The counts are saved like the AI spend total (bookkeeping document `llm-daily-usage`), so scaling to zero does not reset them. The owner's checks send `X-Admin-Key` and are not counted (the AI meter still counts them).
+- **Fresh sample data every day** (`homechef/demo_state.py`, `DEMO_DAILY_RESET=1` on Azure). The seeded day is saved (`demo-state`). The first API request of a later day, or the start-up after a sleep, seeds the demo again, so today's tasks, this month's pay and the budget always fit the calendar, and one visitor's changes do not stay for the next day.
+- **Start over** (`POST /api/demo/start-over`, passcode, `DEMO_VISITOR_RESET`, on by default). Fresh sample data for everyone, at most once in 5 minutes (429 "The demo was started again a moment ago…"). The AI budget, the allowance and other bookkeeping stay. Settings shows it with a confirmation; the admin-key reset is folded away under "Owner reset (admin key)".
+- **`GET /api/demo/info`** (passcode): `{seeded_on, daily_reset, visitor_reset, timezone, allowance{requests, requests_limit, usd, usd_limit, resets}}`. The Settings **Demo** card shows the sample data's date, that it starts fresh at midnight, and "Your AI requests today: n of 60".
+- **Sample-data note.** Every employer page and the Sathi page say "Demo with sample data: the family, the helper and all figures are made up."
+- **Passcode screen:** "This demo is protected. Enter the passcode you received with the demo link."
+- **Visible steps** under each chat reply (§11.4).
+- **Tests:** `tests/test_demo_guards.py` (17 tests): the allowance (limit, Sathi, owner checks, restart, next day, cost limit), the daily reset (new day, off, at start-up, admin reset), start over (passcode, cool-down, budget kept, off) and the steps (labels, a refused tool, a handoff). `scripts/smoke.py` also checks the steps and `/api/demo/info`.

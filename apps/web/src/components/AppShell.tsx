@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { ChefHat, CookingPot, House, MessageCircle, Settings, Users, Wallet } from "lucide-react";
+import { ChefHat, CookingPot, House, Info, MessageCircle, Settings, Users, Wallet } from "lucide-react";
 import { t } from "@/lib/strings";
 import { cx } from "./ui";
 
@@ -66,6 +66,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 pb-28 pt-5 md:px-8 md:pb-12 md:pt-8">
+        <SampleDataNote />
         {children}
       </main>
 
@@ -92,6 +93,16 @@ export function AppShell({ children }: { children: ReactNode }) {
         </ul>
       </nav>
     </div>
+  );
+}
+
+/** A thin note that the household is sample data (also on the Sathi page). */
+export function SampleDataNote() {
+  return (
+    <p className="mb-4 flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs text-amber-900">
+      <Info className="h-3.5 w-3.5 shrink-0" aria-hidden />
+      {t.sample.banner}
+    </p>
   );
 }
 

@@ -109,4 +109,4 @@ The test approved 2 of the 5 cards (a meal plan and a memory) as proposed, witho
 HC_PASSCODE=<passcode> apps/api/.venv/Scripts/python.exe scripts/live-eval.py <site> <admin key> <label>
 ```
 
-It resets the sample data before and after the run. `HC_EVAL_ONLY=B2,B3` runs only the named cases. A full run costs about USD 0.10 on the meter.
+It resets the sample data before and after the run. `HC_EVAL_ONLY=B2,B3` runs only the named cases. A full run costs about USD 0.10 on the meter. It sends the admin key with every request, so the run is not counted in the daily AI allowance per visitor (added after these runs; see PROTOTYPE.md §12).

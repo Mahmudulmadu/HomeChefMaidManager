@@ -2,10 +2,12 @@
 # Builds the image with the local Docker (free), pushes it to the existing registry and switches the app to it.
 # Settings and secrets stay as they are. Needs: Docker Desktop running and `az login`.
 # Usage: scripts/redeploy.ps1            (defaults match docs/prototype/DEPLOY.md, "The live deployment")
+#        scripts/redeploy.ps1 -SetEnv "NAME=value","OTHER=value"   (also adds or changes plain settings, never secrets)
 param(
   [string]$App = "homechef",
   [string]$ResourceGroup = "rg-homechef",
-  [string]$Registry = "ainviotamregistry"
+  [string]$Registry = "ainviotamregistry",
+  [string[]]$SetEnv = @()
 )
 # "Continue": docker and az write progress to stderr, which Windows PowerShell 5.1 would turn into errors.
 # Every native command is checked through $LASTEXITCODE instead.
@@ -30,7 +32,9 @@ docker push $Tag
 if ($LASTEXITCODE -ne 0) { throw "docker push failed" }
 
 Write-Host "Switching the app to the new image ..."
-$Revision = (az containerapp update -n $App -g $ResourceGroup --image $Tag --query properties.latestRevisionName -o tsv).Trim()
+$Extra = @()
+if ($SetEnv.Count -gt 0) { $Extra = @("--set-env-vars") + $SetEnv; Write-Host "Settings: $($SetEnv -join ', ')" }
+$Revision = (az containerapp update -n $App -g $ResourceGroup --image $Tag @Extra --query properties.latestRevisionName -o tsv).Trim()
 if ($LASTEXITCODE -ne 0) { throw "az containerapp update failed" }
 # Wait until the new revision is the ready one, so the health check below reaches the new image.
 for ($i = 0; $i -lt 60; $i++) {

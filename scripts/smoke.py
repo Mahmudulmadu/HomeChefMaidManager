@@ -19,7 +19,9 @@ import httpx
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8000"
 ADMIN_KEY = sys.argv[2] if len(sys.argv) > 2 else ""
 PASSCODE = os.environ.get("HC_PASSCODE", "")
-c = httpx.Client(base_url=BASE, timeout=120, headers={"X-Demo-Passcode": PASSCODE} if PASSCODE else None)
+# The admin key marks the owner's own checks: they are not counted in the visitor allowance.
+HEADERS = {k: v for k, v in (("X-Demo-Passcode", PASSCODE), ("X-Admin-Key", ADMIN_KEY)) if v}
+c = httpx.Client(base_url=BASE, timeout=120, headers=HEADERS)
 passed = 0
 
 
@@ -73,6 +75,8 @@ check("card is pending", card["status"] == "pending", card["status"])
 if multi:
     check("meal plan made by the meal planner agent",
           [a["key"] for a in resp["message"]["agents"]][-1:] == ["meal_planner"], resp["message"]["agents"])
+steps = resp["message"]["steps"]
+check("reply lists the steps the team took", any("meal plan card" in s["action"] for s in steps), steps)
 meals = card["details"]["meals"]
 check("plan has meals", len(meals) >= 1, meals)
 bad = [m["recipe_name"] for m in meals if recipe_allergens.get(m["recipe_id"], set()) & allergies]
@@ -252,6 +256,10 @@ ans = ok(c.post(f"/api/sathi/{token}/ask", json={"conversation_id": None, "messa
 check("Ask Sathi replies", bool(ans["reply"].strip()), ans)
 r = c.get("/api/sathi/not-a-real-token/day-sheet")
 check("unknown Sathi token is 404", r.status_code == 404, r.status_code)
+
+# --- demo status ------------------------------------------------------------
+info = ok(c.get("/api/demo/info"))
+check("demo info: sample data date and allowance", bool(info["seeded_on"]) and "requests_limit" in info["allowance"], info)
 
 # --- reset ------------------------------------------------------------------
 if ADMIN_KEY:

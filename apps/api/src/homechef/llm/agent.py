@@ -87,12 +87,14 @@ def tool_loop(route: str, instructions: str, input_items: list[dict[str, Any]], 
                 if target in handoff_targets and handoff is None:
                     handoff = {"agent": target, "reason": str(call.arguments.get("reason") or "")[:300]}
                     output: dict[str, Any] = {"ok": True, "note": f"Passed to the {target} agent."}
+                    ctx.trace.append({"agent": ctx.agent, "tool": HANDOFF, "target": target, "ok": True})
                 else:
                     output = {"error": f"You cannot hand off to '{target}' now. Answer with what you can do."}
             elif allowed is not None and call.name not in allowed:
                 output = {"error": f"{call.name} is not one of your tools. Use handoff to pass the request on."}
             else:
                 output = dispatch(ctx, call.name, call.arguments)
+                ctx.trace.append({"agent": ctx.agent, "tool": call.name, "ok": "error" not in output})
             outputs.append({"type": "function_call_output", "call_id": call.call_id,
                             "output": json.dumps(output, default=str)})
         if handoff is not None:

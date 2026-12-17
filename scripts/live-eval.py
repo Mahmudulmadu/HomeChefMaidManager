@@ -41,8 +41,10 @@ ADMIN_KEY = sys.argv[2] if len(sys.argv) > 2 else ""
 LABEL = sys.argv[3] if len(sys.argv) > 3 else datetime.now().strftime("%Y%m%d-%H%M")
 PASSCODE = os.environ.get("HC_PASSCODE", "")
 OUT = Path(os.environ.get("HC_EVAL_OUT") or Path(__file__).resolve().parents[1] / "docs" / "eval")
+# The admin key marks the owner's own checks: they are not counted in the visitor allowance.
+HEADERS = {k: v for k, v in (("X-Demo-Passcode", PASSCODE), ("X-Admin-Key", ADMIN_KEY)) if v}
 
-c = httpx.Client(base_url=BASE, timeout=180, headers={"X-Demo-Passcode": PASSCODE} if PASSCODE else None)
+c = httpx.Client(base_url=BASE, timeout=180, headers=HEADERS)
 
 ERROR_REPLIES = ("Sorry, something went wrong", "The assistant is busy", "The daily demo limit",
                  "The AI budget for this demo has been used up")

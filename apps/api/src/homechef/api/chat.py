@@ -5,16 +5,18 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from sqlmodel import Session, select
 
+from .. import allowance
 from ..config import get_settings
 from ..dates import iso_utc
 from ..errors import NotFound, ServiceError
 from ..llm import agent, orchestrator
 from ..llm.client import MSG_ERROR
+from ..llm.spend import track_cost
 from ..llm.team import AGENTS, TEAM
-from ..llm.tools import ToolContext
+from ..llm.tools import ToolContext, step_dict
 from ..models import Conversation, Household, Message, Proposal
 from ..schemas import AgentTeam, ApprovalCard, ChatHistory, ChatRequest, ChatResponse
 from ..security import ai_rate_limit, require_passcode
@@ -33,7 +35,8 @@ def message_dict(session: Session, household: Household, msg: Message) -> dict[s
         if proposal is not None and proposal.household_id == household.id:
             cards.append(proposals.card(proposal))
     agents = [{"key": k, "label": AGENTS[k].label} for k in msg.agents or [] if k in AGENTS]
-    return {"id": msg.id, "role": msg.role, "text": msg.text, "cards": cards, "agents": agents,
+    steps = [s for s in (step_dict(raw) for raw in msg.steps or []) if s is not None]
+    return {"id": msg.id, "role": msg.role, "text": msg.text, "cards": cards, "agents": agents, "steps": steps,
             "created_at": iso_utc(msg.created_at)}
 
 
@@ -50,10 +53,18 @@ def _messages(session: Session, conv: Conversation) -> list[Message]:
 
 
 @router.post("/chat", response_model=ChatResponse, dependencies=[Depends(ai_rate_limit)])
-def chat(body: ChatRequest, session: SessionDep) -> dict[str, Any]:
+def chat(body: ChatRequest, request: Request, session: SessionDep) -> dict[str, Any]:
     text = body.message.strip()
     if not text:
         raise ServiceError("message must not be empty", 422)
+    visitor = allowance.begin(request)
+    with track_cost() as cost:
+        result = _chat_turn(body, text, session)
+    allowance.finish(visitor, cost[0])
+    return result
+
+
+def _chat_turn(body: ChatRequest, text: str, session: Session) -> dict[str, Any]:
     household = get_household(session)
     if body.conversation_id is not None:
         conv = _employer_conversation(session, household, body.conversation_id)
@@ -81,7 +92,7 @@ def chat(body: ChatRequest, session: SessionDep) -> dict[str, Any]:
         session.rollback()
         reply_text, proposal_ids = MSG_ERROR, list(ctx.proposal_ids)
     answer = Message(conversation_id=conv.id, role="assistant", text=reply_text, proposal_ids=proposal_ids,
-                     agents=agents)
+                     agents=agents, steps=list(ctx.trace))
     session.add(answer)
     session.commit()
     session.refresh(answer)

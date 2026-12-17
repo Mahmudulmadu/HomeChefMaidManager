@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 
+from .. import allowance
+from ..llm.spend import track_cost
 from ..schemas import Brief as BriefOut
 from ..security import ai_rate_limit, require_passcode
 from ..services import brief
@@ -23,6 +25,10 @@ def get_brief(session: SessionDep) -> dict[str, Any] | None:
 
 
 @router.post("/brief/today/generate", response_model=BriefOut, dependencies=[Depends(ai_rate_limit)])
-def generate_brief(session: SessionDep) -> dict[str, Any]:
+def generate_brief(request: Request, session: SessionDep) -> dict[str, Any]:
     household = get_household(session)
-    return brief.to_dict(brief.generate(session, household, today_for(household)))
+    visitor = allowance.begin(request)
+    with track_cost() as cost:
+        result = brief.to_dict(brief.generate(session, household, today_for(household)))
+    allowance.finish(visitor, cost[0])
+    return result
