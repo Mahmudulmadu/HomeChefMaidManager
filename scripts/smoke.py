@@ -4,10 +4,13 @@ Usage (the app must be running, e.g. via scripts/run-local.sh):
     apps/api/.venv/Scripts/python.exe scripts/smoke.py [base_url] [admin_key]
 
 Walks the demo flows and each feature the way the web pages call the API, and exits non-zero on the first failure.
+If the site has a demo passcode (the deployed site does), put it in the HC_PASSCODE environment variable.
+Against a site in Azure mode every chat message calls the real AI and costs a little.
 """
 
 from __future__ import annotations
 
+import os
 import sys
 from datetime import date, timedelta
 
@@ -15,7 +18,8 @@ import httpx
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8000"
 ADMIN_KEY = sys.argv[2] if len(sys.argv) > 2 else ""
-c = httpx.Client(base_url=BASE, timeout=60)
+PASSCODE = os.environ.get("HC_PASSCODE", "")
+c = httpx.Client(base_url=BASE, timeout=120, headers={"X-Demo-Passcode": PASSCODE} if PASSCODE else None)
 passed = 0
 
 

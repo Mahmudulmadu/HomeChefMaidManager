@@ -9,6 +9,44 @@ HomeChef runs as **one container** on Azure Container Apps, and the image holds 
 
 > **How the store works.** Cosmos DB is the system of record: every change is written to Cosmos DB before it is accepted, and at startup the app loads all documents into a local working copy for its queries. Because the working copy belongs to one process, **run at most one replica** (`--max-replicas 1`). Scaling to zero (`--min-replicas 0`) is safe: every start reloads the data from Cosmos DB.
 
+## The live deployment (since 2026-12-17)
+
+**Site:** https://homechef.whitebeach-10f5e59c.southeastasia.azurecontainerapps.io (employer pages need the demo passcode; the Sathi link from the Staff page does not).
+
+The app reuses the Azure OpenAI, Cosmos DB and registry that already existed in the subscription's `ainvio` resource group, so it adds no new idle cost. Only the container app and its environment are new, in their own group `rg-homechef`.
+
+| What | Name | Resource group | Notes |
+|---|---|---|---|
+| Container app | `homechef` | `rg-homechef` (new) | 0.25 vCPU / 0.5 GiB, 0–1 replicas, single revision mode, ingress on port 8000 |
+| Container Apps environment | `homechef-env` | `rg-homechef` (new) | Consumption only, `--logs-destination none` |
+| Azure OpenAI | `ragainvio` | `ainvio` (existing, shared) | Deployments **`gpt-6.2-sol`** (strong) and **`gpt-6-luna`** (fast). Their names are the model names, not `hc-chat` / `hc-fast` |
+| Cosmos DB for NoSQL | `ainviocosmosdb` | `ainvio` (existing, shared) | **Serverless**; database `homechef`, container `items` |
+| Container registry | `ainviotamregistry` | `ainvio` (existing, shared) | Basic; repository `homechef`, tags `<commit>-<yyyyMMdd-HHmm>` |
+
+**Secrets in the app:** `aoai-key`, `cosmos-key`, `admin-key` (the same value as `ADMIN_KEY` in `.env`), `demo-passcode` (the owner has it), and the registry password that `az` stored. **Settings:** `LLM_MODE=azure`, `LLM_BUDGET_USD=3.00`, `LLM_DAILY_CALL_CAP=400`, `LLM_REASONING_EFFORT=low`, `DEMO_TIMEZONE=UTC`, `COSMOS_DATABASE=homechef`, `COSMOS_CONTAINER=items`.
+
+**How it was deployed.** The image was built with the local Docker (free) and pushed to the existing registry. The app was then created from that image with `az containerapp create --image …`, not with `az containerapp up`, so nothing builds in the registry and no new registry can be created by mistake.
+
+| Task | How |
+|---|---|
+| Redeploy after a code change | `scripts/redeploy.ps1` (Docker Desktop running, `az login`): builds, pushes, switches the app to the new image and checks `/api/health`. About 1 minute |
+| Change the judges' passcode | `az containerapp secret set -n homechef -g rg-homechef --secrets demo-passcode=<new>`, then `az containerapp revision restart -n homechef -g rg-homechef --revision <active revision>` (a secret change needs a restart) |
+| Test the live site | `HC_PASSCODE=<passcode> apps/api/.venv/Scripts/python.exe scripts/smoke.py <site> <admin key>`. It calls the real AI 4 times (about USD 0.02 on the meter) and resets the demo data at the end |
+
+**Checked on 2026-12-17:**
+- `check-azure.py`: Cosmos DB and both AI deployments OK.
+- The new image locally in fake mode: smoke 73/73.
+- The live site:
+  - smoke 60/60, in 32 s (Azure mode skips the 13 checks that depend on the fake model's exact wording);
+  - a browser check in headless Edge: passcode gate (wrong code refused), all six pages, one real chat reply with "Handled by" in 3.9 s, the Sathi day sheet without the passcode.
+- AI meter after all of this: USD 0.021 of 3.00.
+
+**Cleanup after the competition.** `az group delete -n rg-homechef` removes only the app and its environment. **Never delete the `ainvio` group:** it holds other apps and the shared AI, database and registry. To remove HomeChef's data and images as well:
+- `az cosmosdb sql database delete -a ainviocosmosdb -g ainvio -n homechef`
+- `az acr repository delete -n ainviotamregistry --repository homechef`
+
+The general guide below still applies. In the commands there, read `RG=rg-homechef`, `APP=homechef` and `REGISTRY=ainviotamregistry.azurecr.io`.
+
 ## Cost plan: stay under USD 5 in total (owner rule, 2026-12-15)
 
 The whole project (building, testing and the competition demo) must cost **less than USD 5** on Azure.
@@ -24,7 +62,7 @@ The whole project (building, testing and the competition demo) must cost **less 
 
 **Cold start.** With scale to zero, the first visit after a few idle minutes waits some seconds while the app starts. Before a judging session, open the site once. Or set `--min-replicas 1` for that day only and back to `0` afterwards: an always-on replica uses up the free grant within days.
 
-**After the competition:** `az group delete -n $RG` removes everything and stops all costs.
+**After the competition:** `az group delete -n $RG` removes everything in that group and stops its costs. For the live deployment, that group is `rg-homechef` only; see "Cleanup after the competition" above, and never delete the shared `ainvio` group.
 
 ## 0. Before you start (once)
 
