@@ -14,7 +14,7 @@ export interface MealPlanDetails { from_date: string; to_date: string; meals: Me
 export interface PayLine { label: string; amount_minor: number }
 export interface PayBreakdown { staff_id: number; staff_name: string; period: string; days_in_month: number; monthly_salary_minor: number; unpaid_days: number; deduction_minor: number; adjustments_minor: number; adjustment_note: string | null; net_minor: number; currency: string; lines: PayLine[]; attendance_counts: Record<string, number>; rule: string }
 export type MemoryCategory = "food" | "routine" | "shopping" | "home" | "other";
-export interface MemoryDetails { text: string; category: MemoryCategory }
+export interface MemoryDetails { text: string; category: MemoryCategory; action?: "remember" | "forget"; memory_id?: number | null }
 export interface ApprovalCard { id: number; kind: "meal_plan" | "salary_settlement" | "memory" | "event_plan"; status: "pending" | "approved" | "rejected"; title: string; summary: string; details: MealPlanDetails | PayBreakdown | MemoryDetails | EventPlanDetails; created_at: string; decided_at: string | null }
 /** An agent of HomeChef's team that worked on a reply (in order; empty for the user's messages). */
 export interface AgentTag { key: string; label: string }

@@ -67,7 +67,8 @@ def chat(body: ChatRequest, session: SessionDep) -> dict[str, Any]:
     previous = next((list(m.agents or []) for m in reversed(earlier) if m.role == "assistant"), [])
     session.add(Message(conversation_id=conv.id, role="user", text=text))
     session.commit()
-    ctx = ToolContext(session=session, household=household, today=today_for(household))
+    said = [m["text"] for m in history if m["role"] == "user"][-5:] + [text]
+    ctx = ToolContext(session=session, household=household, today=today_for(household), employer_text="\n".join(said))
     agents: list[str] = []
     try:
         if get_settings().agent_mode == "single":

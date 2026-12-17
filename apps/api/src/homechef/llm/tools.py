@@ -8,6 +8,7 @@ No tool can approve a proposal: approval happens only through the human approval
 from __future__ import annotations
 
 import logging
+import re
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Any
@@ -115,7 +116,8 @@ TOOL_SPECS: list[dict[str, Any]] = [
           "family did not state, or opinions about the staff.",
           {"text": {"type": "string", "description": "One short sentence, at most 160 characters"},
            "category": {"type": "string", "enum": ["food", "routine", "shopping", "home", "other"]}}),
-    _tool("forget_memory", "Delete a remembered item when the employer asks to forget it.",
+    _tool("forget_memory", "Propose deleting one remembered item when the employer asks to forget it. It makes a "
+          "card; the memory is deleted only if the employer approves the card.",
           {"text": {"type": "string", "description": "The memory, or a clear part of it"}}),
     _tool("get_events", "The family calendar: events from a date on, with id, time, kind, guests, the guests' "
           "allergies, the plan status (approved, waiting for approval, not planned) and prep progress.",
@@ -189,6 +191,9 @@ class ToolContext:
     proposal_ids: list[int] = field(default_factory=list)
     # Saved memories already shown to the AI as possible duplicates in this turn (see _suggest_memory).
     memories_shown: set[int] = field(default_factory=set)
+    # The employer's messages in this chat. add_expense records only an amount stated there (see
+    # _stated_amounts). Empty when the tools are not called from the chat (tests, scripts): no check then.
+    employer_text: str = ""
 
 
 def _date_or_today(value: Any, today: date) -> date:
@@ -372,10 +377,11 @@ def _suggest_memory(ctx: ToolContext, args: dict[str, Any]) -> dict[str, Any]:
 
 
 def _forget_memory(ctx: ToolContext, args: dict[str, Any]) -> dict[str, Any]:
-    found = memory.find(ctx.session, ctx.household, args.get("text"))
-    text = found.text
-    memory.delete(ctx.session, ctx.household, found.id)
-    return {"forgotten": text}
+    proposal = memory.suggest_forget(ctx.session, ctx.household, args.get("text"))
+    if proposal.id not in ctx.proposal_ids:
+        ctx.proposal_ids.append(proposal.id)
+    return {"proposal_id": proposal.id, "status": "pending", "text": proposal.payload["text"],
+            "next_step": "Shown to the employer as a card. The memory is deleted only if the employer approves it."}
 
 
 def _get_events(ctx: ToolContext, args: dict[str, Any]) -> dict[str, Any]:
@@ -428,10 +434,33 @@ def _get_expenses(ctx: ToolContext, args: dict[str, Any]) -> dict[str, Any]:
             "more": max(0, len(found) - 40)}
 
 
+_NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def _stated_amounts(text: str, currency: str) -> set[int]:
+    """Every number the employer wrote, in minor units ("$45", "45.50", "1,200")."""
+    out: set[int] = set()
+    for raw in _NUMBER.findall(text):
+        try:
+            out.add(budget.amount_to_minor(raw, currency))
+        except ServiceError:
+            pass
+    return out
+
+
 def _add_expense(ctx: ToolContext, args: dict[str, Any]) -> dict[str, Any]:
     if args.get("category") == "staff":
         return {"error": "Staff pay is recorded when the employer approves a pay run. Propose a salary settlement "
                          "instead."}
+    if ctx.employer_text:
+        # Code, not only the prompt: never record an amount the employer did not write in this chat.
+        try:
+            minor = budget.amount_to_minor(args.get("amount"), ctx.household.currency)
+        except ServiceError:
+            minor = None
+        if minor is None or minor not in _stated_amounts(ctx.employer_text, ctx.household.currency):
+            return {"error": "The employer has not written this amount in this chat. Nothing was recorded. Ask "
+                             "for the exact amount; never guess it from earlier spending."}
     e = budget.add_expense(ctx.session, ctx.household, ctx.today,
                            {"date": args.get("date"), "amount": args.get("amount"),
                             "category": args.get("category"), "description": args.get("description")},

@@ -723,7 +723,8 @@ class FakeLLMClient:
             res = out("forget_memory")
             if "error" in res:
                 return LLMResult(text=f"I could not forget that: {res['error']}", response_id=self._new_id())
-            return LLMResult(text=f"Forgotten: \"{res.get('forgotten')}\".", response_id=self._new_id())
+            return LLMResult(text=f"I can forget this: \"{res.get('text')}\". Approve the card to delete it.",
+                             response_id=self._new_id())
 
         if intent == "task_done":
             res = out("set_task_done")

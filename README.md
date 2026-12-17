@@ -15,7 +15,7 @@ Built by **Md. Mahmudul Hasan** for the **Create AI Agents Championship** (Dubai
 | **Cost** | About **USD 0.003 per message**, measured on the real Azure bill (53% less than one big agent) |
 | **Safety** | The AI proposes and people approve. Allergy checks, pay and budget totals run in code, not in the AI |
 | **Stack** | FastAPI + SQLModel, Azure Cosmos DB for NoSQL, Next.js + Tailwind CSS, one container on Azure Container Apps |
-| **Checks** | 141 API tests, a 73-step end-to-end smoke test, headless-browser checks |
+| **Checks** | 146 API tests, a 73-step end-to-end smoke test, headless-browser checks, and a 42-case live evaluation with the real AI ([docs/eval](docs/eval/README.md)) |
 
 ## What it does
 
@@ -146,7 +146,7 @@ Dockerfile        one image: web pages + API
 
 ## Status
 
-This is the competition submission build. Features 1–4 are done; new features wait until after the submission. The app is deployed on Azure (17 December 2026) and passed the smoke test and a browser check on the live site with the real AI. Next steps are a measured live evaluation, the changes for the judges, and the pitch materials.
+This is the competition submission build. Features 1–4 are done; new features wait until after the submission. The app is deployed on Azure (17 December 2026). On the live site with the real AI it passed the smoke test, a browser check and a 42-case evaluation (42/42 on the final build; see [docs/eval](docs/eval/README.md)). Next steps are the changes for the judges and the pitch materials.
 
 ## Author
 

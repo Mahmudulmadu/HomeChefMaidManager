@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BookMarked, CalendarDays, Check, PartyPopper, ShieldAlert, ShieldCheck, Wallet, X } from "lucide-react";
+import { BookMarked, CalendarDays, Check, PartyPopper, ShieldAlert, ShieldCheck, Trash2, Wallet, X } from "lucide-react";
 import * as api from "@/lib/api";
 import type {
   ApprovalCard as Card,
@@ -254,11 +254,20 @@ export function ApprovalCard({ card: initial, onDecided }: { card: Card; onDecid
 
   const meal = isMealPlanDetails(card);
   const memory = isMemoryDetails(card);
+  const forget = memory && (card.details as MemoryDetails).action === "forget";
   const event = isEventPlanDetails(card);
   const pay = !meal && !memory && !event;
   const tone = card.status === "approved" ? "good" : card.status === "rejected" ? "bad" : "warn";
-  const Icon = meal ? CalendarDays : memory ? BookMarked : event ? PartyPopper : Wallet;
-  const kindLabel = meal ? t.approval.mealPlan : memory ? t.approval.memory : event ? t.approval.eventPlan : t.approval.pay;
+  const Icon = meal ? CalendarDays : forget ? Trash2 : memory ? BookMarked : event ? PartyPopper : Wallet;
+  const kindLabel = meal
+    ? t.approval.mealPlan
+    : forget
+      ? t.approval.forgetMemory
+      : memory
+        ? t.approval.memory
+        : event
+          ? t.approval.eventPlan
+          : t.approval.pay;
   const titleId = `approval-${card.id}-title`;
 
   return (

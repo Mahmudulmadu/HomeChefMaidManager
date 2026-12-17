@@ -38,6 +38,7 @@ export const en = {
     mealPlan: "Meal plan",
     pay: "Pay settlement",
     memory: "Remember this?",
+    forgetMemory: "Forget this?",
     eventPlan: "Event plan",
     checklist: "Prep checklist",
     menu: "Menu",

@@ -137,6 +137,8 @@ def delete(session: Session, household: Household, memory_id: int) -> None:
 # --- the AI's side: suggest (approval card) and forget ------------------------------------------
 
 def summary(details: dict[str, Any]) -> str:
+    if details.get("action") == "forget":
+        return "HomeChef will stop using this and delete it. Nothing is deleted until you approve."
     return "HomeChef will use this when it plans and answers. You can edit or delete it in Settings."
 
 
@@ -158,8 +160,30 @@ def suggest(session: Session, household: Household, text: Any, category: Any) ->
     return proposal
 
 
-def activate(session: Session, household: Household, proposal: Proposal) -> Memory:
+def suggest_forget(session: Session, household: Household, text: Any) -> Proposal:
+    """Create a pending "forget" card for one saved memory. Nothing is deleted until a person approves it."""
+    found = find(session, household, text)
+    waiting = session.exec(select(Proposal).where(Proposal.household_id == household.id, Proposal.kind == "memory",
+                                                  Proposal.status == "pending")).all()
+    for p in waiting:
+        if p.payload.get("action") == "forget" and p.payload.get("memory_id") == found.id:
+            return p  # already waiting for approval
+    proposal = Proposal(household_id=household.id, kind="memory", title=found.text,  # the label says "Forget this?"
+                        payload={"text": found.text, "category": found.category, "action": "forget",
+                                 "memory_id": found.id})
+    session.add(proposal)
+    session.commit()
+    session.refresh(proposal)
+    return proposal
+
+
+def activate(session: Session, household: Household, proposal: Proposal) -> Memory | None:
     """Approval side effect (called inside the human approve endpoint; the caller commits)."""
+    if proposal.payload.get("action") == "forget":
+        found = session.get(Memory, proposal.payload.get("memory_id"))
+        if found is not None and found.household_id == household.id:
+            session.delete(found)
+        return None  # already deleted in Settings: approving the card changes nothing more
     text = clean_text(proposal.payload.get("text"))
     category = clean_category(proposal.payload.get("category"))
     _check_new(session, household, text)

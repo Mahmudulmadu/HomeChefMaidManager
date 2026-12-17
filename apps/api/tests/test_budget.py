@@ -199,6 +199,28 @@ def test_chat_sets_budget_and_reads_a_category(client):
     assert msg["text"].startswith("Transport in November 2026: USD 145.70 across 4 entries.")
 
 
+def test_ai_records_only_an_amount_the_employer_wrote(client, session):
+    hh = get_household(session)
+    count = len(client.get("/api/expenses").json())
+    unstated = ToolContext(session=session, household=hh, today=today_for(hh),
+                           employer_text="We paid the electricity bill")
+    res = dispatch(unstated, "add_expense", {"date": None, "amount": 124, "category": "bills",
+                                             "description": "Electricity"})
+    assert "has not written this amount" in res["error"]
+    assert len(client.get("/api/expenses").json()) == count  # nothing recorded
+    # Stated earlier in the same chat ("$1,240.50"), confirmed in the next message: recorded.
+    stated = ToolContext(session=session, household=hh, today=today_for(hh),
+                         employer_text="We paid the electricity bill\nIt was $1,240.50")
+    res = dispatch(stated, "add_expense", {"date": None, "amount": 1240.5, "category": "bills",
+                                           "description": "Electricity"})
+    assert res["added"] is True and res["amount"] == "USD 1,240.50"
+
+
+def test_chat_passes_the_employers_words_to_the_tools(client):
+    msg = _chat(client, "We spent 45 dollars on groceries today")  # the fake model records 45: stated, so allowed
+    assert msg["text"].startswith("Recorded: USD 45.00")
+
+
 def test_tools_guard_staff_pay_and_future_months(session):
     ctx = _ctx(session)
     res = dispatch(ctx, "add_expense", {"date": None, "amount": 600, "category": "staff", "description": "Pay"})

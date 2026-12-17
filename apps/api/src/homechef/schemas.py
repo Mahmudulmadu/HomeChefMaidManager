@@ -173,6 +173,8 @@ class MemoryDetails(BaseModel):
 
     text: str
     category: MemoryCategory
+    action: Literal["remember", "forget"] = "remember"  # "forget": approving the card deletes the memory
+    memory_id: int | None = None  # the memory to delete (forget cards only)
 
 
 class Memory(BaseModel):
