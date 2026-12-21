@@ -1,12 +1,16 @@
 # HomeChef AI: tester message and feedback form
 
-For 3–5 people (ideally Dubai families with a helper) who try the live prototype. Part 1 is the message to send them. Part 2 is the form: copy the questions into Microsoft Forms or Google Forms, which collect the answers for you. Make the form anonymous; contact details are asked only for the pilot, and they are optional.
+> **Status, 20 December 2026:** used for testers in Bangladesh before the submission (`bangladesh-kit.md`): add "Bangladesh" to question 3. Also kept for the Dubai pilot from January 2027.
+
+For 3–5 people who try the live prototype: best if they employ a helper, in Dubai or anywhere. Friends and colleagues are fine; say who they were when you report. Part 1 is the message to send them. Part 2 is the form: copy the questions into Microsoft Forms or Google Forms, which collect the answers for you. Make the form anonymous; contact details are asked only for the pilot, and they are optional.
 
 ---
 
 ## Part 1: message to send with the link
 
 > Hi! Thank you for helping me test **HomeChef**, an AI assistant for homes with a domestic helper. It takes about 10 minutes.
+>
+> **First, watch this 2-minute video** of the 3 tasks (no sound needed, it has captions): https://drive.google.com/file/d/1EzdvZ6zZ6ipDCwlzKYz_RGRU0ZEOHzdM/view?usp=sharing
 >
 > **Link:** https://blue-mud-04657e000.5.azurestaticapps.net
 > **Passcode:** I'll send it in a separate message.

@@ -12,6 +12,7 @@ from ..errors import NotFound
 from ..llm import client as llm
 from ..llm.prompts import sathi_instructions
 from ..models import Conversation, Household, Message, Staff
+from ..plain_text import plain_text
 from . import day
 from .common import members_of, today_for
 
@@ -63,7 +64,7 @@ def ask(session: Session, staff: Staff, conversation_id: int | None, question: s
                                       day_sheet_text=day.sheet_text(sheet))
     items = [{"role": m.role, "content": m.text} for m in history] + [{"role": "user", "content": question}]
     try:
-        reply = llm.respond("sathi", instructions, items, None, None).text.strip()
+        reply = plain_text(llm.respond("sathi", instructions, items, None, None).text.strip())
     except llm.LLMError as exc:
         reply = exc.user_message
     if not reply:

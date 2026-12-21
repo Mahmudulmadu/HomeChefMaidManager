@@ -15,7 +15,7 @@ Built by **Md. Mahmudul Hasan** for the **Create AI Agents Championship** (Dubai
 | **Cost** | About **USD 0.003 per message**, measured on the real Azure bill (53% less than one big agent) |
 | **Safety** | The AI proposes and people approve. Allergy checks, pay and budget totals run in code, not in the AI |
 | **Stack** | FastAPI + SQLModel, Azure Cosmos DB for NoSQL, Next.js + Tailwind CSS, one container on Azure Container Apps |
-| **Checks** | 163 API tests, a 75-step end-to-end smoke test, headless-browser checks, and a 42-case live evaluation with the real AI ([docs/eval](docs/eval/README.md)) |
+| **Checks** | 169 API tests, a 75-step end-to-end smoke test, headless-browser checks, and a 42-case live evaluation with the real AI ([docs/eval](docs/eval/README.md)) |
 
 ## What it does
 

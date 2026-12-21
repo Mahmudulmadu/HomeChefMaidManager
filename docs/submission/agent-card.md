@@ -141,7 +141,7 @@ From the app's meter at Azure list prices. The meter is never below the bill: th
 - Family calendar and event planning: a checklist, a menu safe for guests' allergies, the shopping.
 - Household budget: categories, projections, warnings; approved pay is recorded automatically.
 - An agent team of 8 with a router, handoffs and visible steps; a cost meter, a hard budget and a daily allowance per visitor.
-- Tests: 163 automated API tests, an end-to-end smoke test and a 42-case live evaluation (42/42 on the final build).
+- Tests: 169 automated API tests, an end-to-end smoke test and a 42-case live evaluation (42/42 on the final build).
 
 **Planned (after the submission):**
 - Weather-aware planning for laundry and errands.
@@ -165,7 +165,11 @@ From the app's meter at Azure list prices. The meter is never below the bill: th
 - **First visit after a pause:** the server sleeps when idle to save cost. The page shows at once, but the AI is ready after about 45 seconds (measured).
 - **AI replies vary** from run to run. The 42/42 result is for one run of 42 cases on one sample household. Code checks guard the important outcomes: allergies, pay, amounts and approvals.
 - **Usage limits:** 60 AI requests or USD 0.25 per visitor per day, and USD 3 of AI in total for the demo.
-- **Not validated with real families yet.** [OWNER: replace with the interview and pilot results when you have them.]
+- **Early user evidence only.**
+  - A survey of 5 families with a helper in Dhaka (20–21 December 2026, the owner's personal network, self-reported, after a demo video) confirms the problem: 5 of 5 threw food away last month, and 3 of 5 had a pay or leave misunderstanding. They rated usefulness a median 6 of 7 (`survey-results.md`).
+  - Nobody has used HomeChef on their own home yet, and every test so far uses made-up sample data.
+  - Only 1 of the 5 said their helper could use an English page, so the English-only helper page is a real barrier for families like these. The Dubai pilot checks it for Dubai.
+  - The Dubai pilot (from January 2027) will measure real use, time saved and willingness to pay.
 
 ## 13. Links
 

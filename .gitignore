@@ -30,3 +30,10 @@ docs/research/
 AI AGENTS*PITCH DECK*.pdf
 *.tsbuildinfo
 llm-spend.json
+
+# Local videos (tester tour, demo recordings): not in git
+media/
+
+# Survey and interview answers: personal data (contact details), never in git
+*Form Responses*
+HomeChef survey answers*

@@ -14,6 +14,7 @@ from ..llm import client as llm
 from ..llm.prompts import BRIEF_INSTRUCTIONS
 from ..models import Brief, Household
 from ..money import format_money
+from ..plain_text import plain_text
 from . import budget, checklist, events, inventory, meals, proposals, staff
 from .common import staff_of
 
@@ -150,7 +151,7 @@ def generate(session: Session, household: Household, today: date) -> Brief:
     facts = compute_facts(session, household, today)
     try:
         result = llm.respond("brief", BRIEF_INSTRUCTIONS, [{"role": "user", "content": json.dumps(facts)}])
-        text = result.text.strip() or template_text(facts)
+        text = plain_text(result.text.strip()) or template_text(facts)
         facts_out = dict(facts)
     except llm.LLMError as exc:
         log.warning("brief fell back to the template: %s", exc.kind)

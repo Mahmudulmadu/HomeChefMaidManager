@@ -58,6 +58,11 @@ The app reuses the Azure OpenAI, Cosmos DB and registry that already existed in 
   - that browser visit counted 2 AI requests and USD 0.0005 in the visitor allowance.
 - AI meter after all checks so far: USD 0.325 of 3.00.
 
+**Checked on 2026-12-20, after plain-text replies (PROTOTYPE.md §11.4):**
+- 169 API tests; ruff clean.
+- The live site (image `9468e9b-dirty-20261220-1242`): smoke 63/63; a real meal-plan reply and a pay reply came back with "- " lists and no Markdown marks; demo data reset afterwards.
+- AI meter after the checks: USD 0.437 of 3.00.
+
 **Cleanup after the competition.** `az group delete -n rg-homechef` removes only the app, its environment and the static web app. **Never delete the `ainvio` group:** it holds other apps and the shared AI, database and registry. To remove HomeChef's data and images as well:
 - `az cosmosdb sql database delete -a ainviocosmosdb -g ainvio -n homechef`
 - `az acr repository delete -n ainviotamregistry --repository homechef`

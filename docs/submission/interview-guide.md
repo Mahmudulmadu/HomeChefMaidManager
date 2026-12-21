@@ -1,12 +1,14 @@
 # HomeChef AI: interview guide for Dubai families
 
+> **Status, 20 December 2026:** not used for the 4 January 2027 submission (owner decision). Kept for the Dubai pilot from January 2027: update the dates before using it.
+
 For Md. Mahmudul Hasan, to run 5–10 interviews with Dubai families who employ a domestic helper before the deck is finished. The answers fill the [OWNER] gaps in `business-canvas.md` and the evidence slides of the deck. The guide asks for **real findings only**: if nobody says it, it does not go in the pitch.
 
 ## The plan (deadline 4 January 2027)
 
 | When | What |
 |---|---|
-| 20–22 Dec | Recruit 8–10 families (below). Book 25-minute calls or visits |
+| 20–22 Dec | Recruit online with the messages and survey in `outreach-kit.md`. Book 15-minute video calls (short version in `outreach-kit.md`, Part 3) or 25-minute calls |
 | 22–29 Dec | Interviews. Right after each one, fill one row of the results sheet (end of this file) |
 | Same calls, or 3–5 other people | Try the live prototype with the 3 tasks in `feedback-form.md`, then fill in the form |
 | 30 Dec | Add up the results (section "Turning answers into evidence") |
@@ -19,7 +21,7 @@ Christmas and New Year fall in this window: book early, and offer short video ca
 - **Yes:** the person who runs the home in a Dubai family with a live-in or part-time domestic helper. Better if they have children, and best if someone in the family has a food allergy.
 - **A mix:** some working parents, some parents at home; different nationalities; one helper or more.
 - **Not:** friends who only want to be nice, people without a helper, or anyone who works on HomeChef.
-- **Where to find them:** your own network, school parent groups, parents' and expatriate community groups in Dubai, colleagues. Ask each person to introduce one more family.
+- **Where to find them:** online, with the messages in `outreach-kit.md`: parents' and expatriate groups, LinkedIn, the Championship network, helper agencies, and friends anywhere who employ a helper (report them by place). Ask each person to introduce one more family.
 
 ## Rules for a useful interview
 

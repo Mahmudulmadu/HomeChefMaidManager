@@ -18,6 +18,7 @@ from ..llm.spend import track_cost
 from ..llm.team import AGENTS, TEAM
 from ..llm.tools import ToolContext, step_dict
 from ..models import Conversation, Household, Message, Proposal
+from ..plain_text import plain_text
 from ..schemas import AgentTeam, ApprovalCard, ChatHistory, ChatRequest, ChatResponse
 from ..security import ai_rate_limit, require_passcode
 from ..services import proposals
@@ -86,7 +87,7 @@ def _chat_turn(body: ChatRequest, text: str, session: Session) -> dict[str, Any]
             reply = agent.run_turn(session, household, ctx, history, text)
         else:
             reply = orchestrator.run_turn(session, household, ctx, history, text, previous)
-        reply_text, proposal_ids, agents = reply.text, reply.proposal_ids, reply.agents
+        reply_text, proposal_ids, agents = plain_text(reply.text), reply.proposal_ids, reply.agents
     except Exception:  # noqa: BLE001 - never a stack trace to the user
         log.exception("chat turn failed")
         session.rollback()

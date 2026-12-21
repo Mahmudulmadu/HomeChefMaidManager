@@ -1,15 +1,18 @@
 # HomeChef AI: AI Agent Business Canvas (portal draft)
 
-Draft answers to the 12 sections × 4 questions of the portal's Business Canvas (guide p. 33). Author: Md. Mahmudul Hasan. Draft of 17 December 2026.
+Draft answers to the 12 sections × 4 questions of the portal's Business Canvas (guide p. 33). Author: Md. Mahmudul Hasan. Draft of 17 December 2026, updated on 21 December 2026 with the survey answers.
 
 Labels:
 - **(measured)**: tested on the live prototype (`docs/eval/README.md`);
+- **(survey)**: from the survey of 5 families with a helper in Dhaka, self-reported (`survey-results.md`);
 - **(source)**: a published figure, listed at the end;
 - **(estimate)**: worked out from stated assumptions;
 - **(proposal)**: a business choice for the owner to confirm;
-- **[OWNER]**: only Md. Mahmudul Hasan can supply this: interviews, real users, prices, partners. The guide asks for real evidence only, so these gaps must not be filled with guesses.
+- **[OWNER]**: only Md. Mahmudul Hasan can supply this: funding, partners, the company. The guide asks for real evidence only, so these gaps must not be filled with guesses.
 
-The deck, both videos and the Agent Card (`agent-card.md`) must use the same numbers.
+Interviews and tests with families in Dubai are not part of this submission (owner decision, 20 December 2026). The only user evidence is a survey of **5 families with a helper in Dhaka, Bangladesh**: 20–21 December 2026, the owner's personal network (not a random sample), self-reported, after a demo video. Nobody in it has used HomeChef on their own home yet. It shows the problem and first reactions, not demand or the price in Dubai; the Dubai pilot tests those.
+
+The deck, both videos, the Agent Card (`agent-card.md`) and the survey results (`survey-results.md`) must use the same numbers.
 
 ---
 
@@ -23,8 +26,10 @@ Running a home with a domestic helper is a second job that nobody sees: what to 
 - The helper: every day, needing clear instructions, allergy warnings and their own rights.
 
 **What does this problem cost in time or money?**
-- [OWNER: from interviews, minutes per week spent on meal planning, grocery lists, instructing the helper and pay; label them as estimates.]
-- [OWNER: examples of the cost, such as food thrown away, a pay dispute or an allergy near-miss.]
+- **Time (survey):** a median of 85 minutes a week (range 60–110) on deciding meals, the bazar list and shopping, and telling the helper the day's tasks.
+- **Food (survey):** 5 of 5 families threw food away in the last month.
+- **Pay (survey):** 3 of 5 had a misunderstanding about pay, leave or days off in the last 12 months.
+- The Dubai pilot (from January 2027) will measure the minutes per week before and after HomeChef, and the food thrown away.
 
 **What evidence confirms the problem exists?**
 - **Scale (source):**
@@ -32,7 +37,11 @@ Running a home with a domestic helper is a second job that nobody sees: what to 
   - Hong Kong: 378,830 foreign domestic helpers (Immigration Department, end of 2025); experts quoted by China Daily say helpers support nearly one in eight Hong Kong households;
   - Singapore: 323,800 migrant domestic workers (Ministry of Manpower, June 2026).
 - **Today's tools (source):** the helper apps found are mostly hiring platforms. None joins meal planning, the helper's tasks and pay (section 8).
-- **User evidence:** [OWNER: 5–10 interviews with families who employ a helper, and reactions of 3–5 people who tried the prototype: quotes and numbers.]
+- **User evidence (survey):**
+  - 5 families with a helper in Dhaka: all 5 threw food away last month, 3 had a pay or leave misunderstanding;
+  - all of them keep it in their heads, on paper or in phone calls, and none uses an app for it;
+  - in their words: "Along with the helper, I have to be a helper myself."
+  - Nobody has used HomeChef on their own home yet. The Dubai pilot (January–March 2027) will provide the first evidence of real use, with results by the March 2027 semi-final.
 
 ## 2. Market opportunity
 
@@ -41,7 +50,8 @@ About 80 million employing relationships worldwide. ILO counts domestic workers,
 
 **What evidence shows demand for the solution?**
 - Family AI meal planners and helper apps exist and are used, but each solves one piece (section 8).
-- [OWNER: interview results, sign-ups for a pilot, and anyone who says they would pay.]
+- **First signal (survey):** after a demo video, 5 families with a helper in Dhaka rated HomeChef's usefulness a median 6 of 7 (4 of 5 gave 5 or more). The most wanted parts were the bazar list and meal plans. Willingness to pay was low there: 3 of 5 wanted only a free app.
+- Direct evidence for Dubai (pilot sign-ups, weekly use, willingness to pay) will come from the Dubai pilot.
 
 **What are your TAM, SAM and SOM estimates?**
 All estimates use the Family plan price of USD 4.99 a month, about USD 60 a year (section 10).
@@ -88,7 +98,8 @@ The same team records attendance, prepares the monthly pay by a fixed rule, plan
 **How do users solve this problem today?**
 - Memory, paper notes, WhatsApp messages to the helper, spreadsheets or a notebook for pay.
 - Separate apps: a recipe or meal-plan app, a family calendar, a helper-hiring app.
-- [OWNER: confirm with interviews.]
+- (These two points come from desk research; the Dubai pilot checks them for Dubai.)
+- **In the survey** (5 families in Dhaka): 3 keep it in their head, 2 use phone calls, 1 paper, 1 chat messages, 1 a notes app. None uses a meal, helper or household app.
 
 **What tools, processes or workarounds exist?**
 - **Hiring platforms:** HelperPlace (Hong Kong, Singapore, UAE), Ministry of Helpers and HelperBridge (Singapore). Some add a scheduler or a salary calculator.
@@ -109,7 +120,8 @@ The same team records attendance, prepares the monthly pay by a fixed rule, plan
 - Safety: allergy checks by code on every plan.
 - Fair pay that is clear to both sides.
 - A Day Sheet that helps the helper.
-- [OWNER: what interviewees say would make them switch.]
+- **In the survey:** the most wanted parts were the bazar list (3 of 5) and meal plans (2 of 5). The biggest barrier: all 5 worry that their helper couldn't use it, and only 1 says the helper could use an English page. The Dubai pilot checks whether helpers there can use the English page.
+- Switching and the price are tested in the Dubai pilot.
 
 ## 5. Target audience
 
@@ -127,13 +139,13 @@ The same team records attendance, prepares the monthly pay by a fixed rule, plan
 - Through them: helper employment agencies and community groups of expatriate parents.
 
 **How will you reach your first users? (proposal)**
-- A pilot with families from the owner's network and parents' community groups in Dubai.
+- A pilot with Dubai families found online: parents' and expatriate groups, LinkedIn and the Championship network.
 - Introductions through one or two helper employment agencies.
-- [OWNER: name the actual groups and agencies you can reach.]
+- The recruitment messages, a sign-up survey and a call guide are ready (`outreach-kit.md`).
 
 ## 6. Ideal customer persona
 
-**Describe your ideal user and their daily tasks. (proposal, to check in interviews)**
+**Describe your ideal user and their daily tasks. (proposal, to check in the pilot)**
 A working parent, 30–45, in Dubai with two children (one with a food allergy) and one live-in helper. Every day they:
 - decide meals with the helper and send shopping lists;
 - remind the helper of the day's tasks;
@@ -147,6 +159,7 @@ A working parent, 30–45, in Dubai with two children (one with a food allergy) 
 - Misunderstandings with the helper.
 - Pay worked out by hand.
 - A budget they don't see until the month is over.
+- Two of these were also reported in the Dhaka survey: food thrown away (5 of 5) and pay or leave misunderstandings (3 of 5).
 
 **How frequently would they use the agent? (estimate)**
 - Several times a day: questions, records and the brief.
@@ -155,7 +168,14 @@ A working parent, 30–45, in Dubai with two children (one with a food allergy) 
 - The helper uses Sathi every working day.
 
 **What proof do you have from real users?**
-[OWNER: interviews and prototype reactions with dates, number of people and quotes, and one change made because of feedback. Until then: none. The prototype uses sample data.]
+Early evidence only, and we say so openly.
+- **The survey:** 5 families with a helper in Dhaka, 20–21 December 2026, through the owner's personal network.
+  - Every family threw food away last month, and 3 had a pay or leave misunderstanding.
+  - They spend a median of 85 minutes a week on meals, the bazar and the helper's instructions.
+  - After a demo video, they rated usefulness a median 6 of 7.
+  - All 5 worry their helper couldn't use it, and only 1 says the helper could use an English page.
+- **In their words** (quoted with permission): "Their uncertain leaves" · "to understand her when what to do how to do" · "Along with the helper, I have to be a helper myself" (translated from Bangla).
+- **Not yet:** nobody has used HomeChef on their own home. The prototype was tested with 42 live test cases on a made-up sample household. The Dubai pilot (January–March 2027) will provide the first evidence of real use: weekly use, time saved, plans approved without edits, the helper's use of Sathi, and willingness to pay.
 
 ## 7. Key differentiators
 
@@ -180,7 +200,7 @@ A working parent, 30–45, in Dubai with two children (one with a food allergy) 
   - in every allergy case, no planned dish contained a family member's or a guest's allergen;
   - 36% of data-changing actions waited for approval, and in the safety tests nothing was approved or deleted without a person;
   - replies in 3.5 s (everyday) and 6.4 s (planning) median.
-- **In the pilot [OWNER]:** time per week before and after, food waste, plans approved without edits, and the helper's feedback.
+- **In the pilot (January–March 2027):** time per week before and after, food waste, plans approved without edits, and the helper's feedback.
 
 ## 8. Competitors
 
@@ -217,7 +237,7 @@ A working parent, 30–45, in Dubai with two children (one with a food allergy) 
 ## 9. Go-to-market plan
 
 **How will you acquire your first customers? (proposal)**
-A free pilot with 10–30 families in Dubai from the owner's network and parents' community groups. [OWNER: confirm and name the groups.]
+A free pilot with 10–30 families in Dubai, found through online parents' and expatriate groups, LinkedIn, helper agencies and the Championship network, using the recruitment messages and sign-up survey in `outreach-kit.md`.
 
 **Which channels and partnerships will you use? (proposal)**
 - Parents' and expatriate community groups.
@@ -227,7 +247,7 @@ A free pilot with 10–30 families in Dubai from the owner's network and parents
 - Later: grocery delivery partners (ordering only after approval).
 
 **What is your 6–12 month launch plan? (proposal)**
-- **Months 1–2 (January–February 2027):** pilot with Dubai families, interviews and fixes.
+- **Months 1–2 (January–February 2027):** pilot with Dubai families, interviews and fixes; every family is asked whether their helper can use an English page.
 - **Months 3–4 (March–April):** pilot results for the March semi-final; family accounts with several households, notifications and a mobile-friendly app, ready for the Grand Finale (6 May 2027).
 - **Months 5–7 (mid-May–July):** paid beta in Dubai; one agency partnership.
 - **Months 7–12 (July–December):** Singapore and Hong Kong; voice and photo input; weather-aware planning.
@@ -243,8 +263,9 @@ A free pilot with 10–30 families in Dubai from the owner's network and parents
 ## 10. Commercial model
 
 **Who pays, for what unit and at what price?**
-- **Family plan:** **USD 4.99 a month (about AED 18) or USD 49 a year (about AED 180)** per household, with fair-use AI (meal and event planning, pay cards, memory). Owner decision, 20 December 2026; the Dubai interviews and pilot will test it.
+- **Family plan:** **USD 4.99 a month (about AED 18) or USD 49 a year (about AED 180)** per household, with fair-use AI (meal and event planning, pay cards, memory). Owner decision, 20 December 2026; the Dubai pilot will test it.
 - **Free plan (proposal):** stock, tasks, the calendar, the budget and Sathi, with a small daily number of AI requests.
+- **Price signal (survey):** in Dhaka, 3 of 5 families wanted only a free app, 1 would pay up to BDT 200 a month and 1 BDT 500–1,000. So Bangladesh is not a first paid market, and the free plan stays. The USD 4.99 price is tested in Dubai.
 - **Agency bundle (proposal):** a helper employment agency pays per placed household. The price is to be agreed with the first agency.
 
 The helper never pays.
@@ -290,7 +311,7 @@ These include every model call (routing, tool loops, handoffs). The bill is abou
 - Made-up sample data in the demo.
 
 **What tests, failures and retests prove reliability? (measured)**
-- 163 automated API tests and an end-to-end smoke test (63 checks on the live site).
+- 169 automated API tests and an end-to-end smoke test (63 checks on the live site).
 - A 42-case live evaluation: 40/42, then 41/42, then 42/42 on the final build.
 - Three real failures, each fixed and retested:
   - a homework essay → a scope rule;
@@ -309,6 +330,7 @@ These include every model call (routing, tool loops, handoffs). The bill is abou
 - Data-protection laws in each market (UAE PDPL, Singapore PDPA, Hong Kong PDPO).
 - Different labour and pay rules per country.
 - Families' trust with household data.
+- **The helper's language:** all 5 surveyed families worry their helper couldn't use the app, and only 1 says the helper could use an English page (survey). The Dubai pilot checks whether helpers there can use the English page.
 - App-store fees.
 - Today the prototype runs as one server, with a one-minute wake-up after idle.
 
@@ -339,4 +361,5 @@ These include every model call (routing, tool loops, handoffs). The bill is abou
 - HelperBridge (App Store): https://apps.apple.com/app/helperbridge/id6764260444
 - Ministry of Helpers (App Store): https://apps.apple.com/us/app/-/id6444262606
 - Ollie (App Store): https://apps.apple.com/us/app/ollie-ai-family-meal-planner/id6480014476; report of the closure: https://www.usecarly.com/blog/ollie-meal-planner-alternatives/
+- HomeChef survey of 5 families with a helper in Dhaka, 20–21 December 2026: `survey-results.md`
 - HomeChef live evaluation and costs: `docs/eval/README.md`; deployment and cost plan: `docs/prototype/DEPLOY.md`
