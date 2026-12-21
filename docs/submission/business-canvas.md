@@ -102,9 +102,12 @@ The same team records attendance, prepares the monthly pay by a fixed rule, plan
 - **In the survey** (5 families in Dhaka): 3 keep it in their head, 2 use phone calls, 1 paper, 1 chat messages, 1 a notes app. None uses a meal, helper or household app.
 
 **What tools, processes or workarounds exist?**
-- **Hiring platforms:** HelperPlace (Hong Kong, Singapore, UAE), Ministry of Helpers and HelperBridge (Singapore). Some add a scheduler or a salary calculator.
-- **A helper management app:** Helppy (Hong Kong), with payday reminders, task assignment and expense records.
-- **Family meal planners:** for example Ollie, an AI family meal planner. One article reports it closed on 6 November 2026 [OWNER: verify before using this].
+- **Hiring platforms:** HelperPlace (Hong Kong, Singapore, UAE), Ministry of Helpers and HelperBridge (Singapore). Ministry of Helpers adds AI matching and a scheduler for household tasks; HelperBridge adds a salary and rest-day calculator under Singapore's Ministry of Manpower rules.
+- **A helper management app:** Helppy (Hong Kong), with payday reminders, task assignment and expense records. These come from a Little Steps Asia article; no current app-store listing was found on 21 December 2026.
+- **AI meal planners:** for example KitchenCalm and MealThinker, which plan from the pantry.
+  - KitchenCalm says it flags allergies per person and filters every suggestion (USD 3.99 a month).
+  - MealThinker saves allergies as context and tells users to check allergens themselves (USD 15 a month).
+  - Ollie, a funded AI family assistant with a meal-planning app, closed on 6 November 2026 (TechCrunch).
 - **General AI chatbots.**
 
 **Where do these alternatives fall short?**
@@ -217,16 +220,16 @@ Early evidence only, and we say so openly.
 
 | Alternative | Strength | Limitation |
 |---|---|---|
-| Hiring platforms | Large helper networks, trusted in their cities | Built for hiring, not for running the day |
+| Hiring platforms | Large helper networks, trusted in their cities; some add AI matching, a scheduler or a salary calculator | Built for hiring, not for running the day |
 | Helppy | Tasks, payday reminders, expenses | No meal planning, no allergy checks, no AI agent |
-| AI meal planners | Good recipes and grocery lists | No helper, no pay, no budget; the family still runs the day |
+| AI meal planners | Recipes and grocery lists from the pantry; some filter allergies per person | No helper, no pay, no budget; the family still runs the day |
 | General chatbots | Flexible, often free | No household data, no actions, no approvals, nothing for the helper |
 | Notes and spreadsheets | Free and familiar | All the remembering stays with one person |
 
 **How do features, costs and outcomes compare?**
 - HomeChef is the only one of these that turns one request into a checked, approved plan covering meals, the grocery list, the helper's tasks and the budget.
 - Its AI cost: about USD 0.0014 per request on the bill, averaged over the test mix (measured).
-- [OWNER: add competitor prices once verified on their own sites.]
+- **Published prices (App Store, 21 December 2026):** Ministry of Helpers SGD 35 for a month of hiring access; HelperBridge Premium USD 34.99; KitchenCalm USD 3.99 a month; MealThinker USD 15 a month or USD 150 a year; Helppy has a free version and a paid premium (price not published). HomeChef: USD 4.99 a month.
 
 **What is your sustainable competitive edge?**
 - The two-sided design: family and helper.
@@ -360,6 +363,8 @@ These include every model call (routing, tool loops, handoffs). The bill is abou
 - Helppy (Little Steps Asia): https://www.littlestepsasia.com/hong-kong/family-life/domestic-helpers/helppy-app
 - HelperBridge (App Store): https://apps.apple.com/app/helperbridge/id6764260444
 - Ministry of Helpers (App Store): https://apps.apple.com/us/app/-/id6444262606
-- Ollie (App Store): https://apps.apple.com/us/app/ollie-ai-family-meal-planner/id6480014476; report of the closure: https://www.usecarly.com/blog/ollie-meal-planner-alternatives/
+- Ollie closure on 6 November 2026 (TechCrunch, 30 October 2026): https://techcrunch.com/2026/10/30/ollie-a-privacy-focused-ai-assistant-is-shutting-down/ (its App Store listing is no longer available)
+- MealThinker (App Store): https://apps.apple.com/us/app/mealthinker/id6757604137
+- KitchenCalm (App Store): https://apps.apple.com/mx/app/kitchencalm/id6767912387
 - HomeChef survey of 5 families with a helper in Dhaka, 20–21 December 2026: `survey-results.md`
 - HomeChef live evaluation and costs: `docs/eval/README.md`; deployment and cost plan: `docs/prototype/DEPLOY.md`

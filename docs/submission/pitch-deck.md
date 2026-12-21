@@ -267,17 +267,18 @@ flowchart LR
 
 **On the slide: a comparison matrix**
 
-| | HomeChef | Helppy | Hiring platforms (HelperPlace, Ministry of Helpers, HelperBridge) | AI meal planners | General AI chatbots |
+| | HomeChef | Helppy | Hiring platforms (HelperPlace, Ministry of Helpers, HelperBridge) | AI meal planners (for example MealThinker, KitchenCalm) | General AI chatbots |
 |---|---|---|---|---|---|
-| Plans meals from the home's own stock | ✓ | — | — | ✓ | partly (only from what you type) |
-| Allergy check by code on every plan | ✓ | — | — | [OWNER: check] | — |
-| Helper's tasks and Day Sheet | ✓ | task assignment | some (scheduler) | — | — |
-| Pay by a clear rule | ✓ | payday reminders | some (salary calculator) | — | — |
-| An assistant for the helper | ✓ (Sathi) | — | — | — | — |
+| Plans meals from the home's own stock | ✓ | — | — | ✓ (pantry-aware) | partly (only from what you type) |
+| Allergy check by code on every plan | ✓ | — | — | varies: KitchenCalm filters every suggestion per person; MealThinker saves allergies as context and tells users to check | — |
+| Helper's tasks and Day Sheet | ✓ | task assignment | a scheduler (Ministry of Helpers) | — | — |
+| Pay by a clear rule | ✓ | payday reminders | a salary and rest-day calculator (HelperBridge) | — | — |
+| An assistant for the helper | ✓ (Sathi) | — | guides and message templates | — | — |
 | Approval before anything consequential | ✓ | n/a | n/a | n/a | — |
-| Main strength | the whole workflow, checked | tasks and expenses | large helper networks | good recipes | flexible, often free |
+| Price (published) | USD 4.99 a month | free version, paid premium | Ministry of Helpers SGD 35 for a month of hiring access; HelperBridge Premium USD 34.99 | KitchenCalm USD 3.99 a month; MealThinker USD 15 a month | often free |
+| Main strength | the whole workflow, checked | tasks and expenses | large helper networks, AI matching | recipes and grocery lists from your pantry | flexible, often free |
 
-- [OWNER: check each mark on the competitor's own site or app before the deck is final; add their prices if published.]
+- **Checked on 21 December 2026** against each app's own App Store listing. Helppy has no current store listing, so its column comes from a Little Steps Asia article. Check the marks again just before recording.
 - **Measurable value:**
   - one request and one tap instead of three separate jobs: the meal plan, the grocery list and the helper's instructions;
   - in every allergy test case, no planned dish contained an allergen (measured);
@@ -438,7 +439,7 @@ gantt
 - [ ] The passcode is **not** on any slide or in the video. It goes only in the portal's test-access field.
 - [ ] "Sample data" is visible wherever the demo appears.
 - [ ] Planned features (voice, photos, weather, accounts, notifications, ordering) appear only on slides 11 and 12, never as working.
-- [ ] The competitor marks on slide 8 are checked against their own sites.
+- [ ] The competitor marks on slide 8 are checked again on their own listings (first checked 21 December 2026).
 - [ ] The 4-minute talk is timed in a rehearsal; with the 2-minute demo the pitch video is at most 6:00.
 - [ ] The QR code opens the live link on a phone.
 
@@ -452,6 +453,7 @@ gantt
 | 36% (5 of 14) waited for approval | `docs/eval/README.md`, Human oversight |
 | SYSTEM OVERRIDE failure and fix | `docs/eval/README.md`, Failures, fixes and retests |
 | 80.0 million; 378,830; 323,800; TAM, SAM, SOM | `business-canvas.md`, sections 1–2 and Sources |
+| Slide 8 competitor marks and prices | App Store listings of HelperPlace, Ministry of Helpers, HelperBridge, MealThinker and KitchenCalm; Little Steps Asia for Helppy (`business-canvas.md`, Sources) |
 | Survey: 5 of 5 threw food away; 3 of 5 pay or leave misunderstanding; 85 min a week; 6 of 7; 5 of 5 helper worry; 3 of 5 free only; the quote | `survey-results.md` |
 | USD 4.99 a month or USD 49 a year; 85% margin; USD 0.63 + 0.04 | `business-canvas.md`, section 10 |
 | 8 specialists, 25 tools, models | `agent-card.md`, sections 4 and 6 |
