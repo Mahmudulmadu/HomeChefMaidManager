@@ -121,10 +121,10 @@ Only a person can approve: no AI tool can. Everyday records (tasks, events, atte
 
 ## 10. Cost per task
 
-From the app's meter at Azure list prices. The meter is never below the bill: the 15 December bill was 1.61 times lower.
-- **Everyday request** (a question, a record, a task, Sathi, the brief): **USD 0.0003** on the meter, about **USD 0.0002** billed (measured, 38 requests).
-- **Planning request** (a meal plan or an event plan, stronger model): **USD 0.022** on the meter, about **USD 0.013** billed (measured, 4 requests).
-- **Average** over the 42-case test mix: USD 0.0023 on the meter, about USD 0.0014 billed (measured).
+From the app's meter at Azure list prices. The meter is never below the bill: the 15 December bill was 1.61 times lower. The meter figures are measured; the billed figures are estimates that use this ratio.
+- **Everyday request** (a question, a record, a task, Sathi, the brief): **USD 0.0003** on the meter (measured, 38 requests), about **USD 0.0002** billed (estimate).
+- **Planning request** (a meal plan or an event plan, stronger model): **USD 0.022** on the meter (measured, 4 requests), about **USD 0.013** billed (estimate).
+- **Average** over the 42-case test mix: USD 0.0023 on the meter (measured), about USD 0.0014 billed (estimate).
 - These figures include every model call of the request: routing, tool loops and handoffs.
 - **Hosting:** about USD 0.00008 per request at list price (estimate from the server size). The demo runs inside Azure's monthly free grant, so its hosting costs USD 0.
 - **The agent team vs one big agent:** about USD 0.003 per message on the real Azure bill, 53% less (measured on 15 December 2026, 10 typical requests).
@@ -151,7 +151,6 @@ From the app's meter at Azure list prices. The meter is never below the bill: th
 - Real family accounts with several households and family members (the demo has one shared household behind a passcode).
 - Reminders by notification.
 - Grocery ordering through partners, always after approval.
-- More languages for families and helpers.
 - Pay rules per country.
 
 ## 12. Limitations
@@ -166,10 +165,10 @@ From the app's meter at Azure list prices. The meter is never below the bill: th
 - **AI replies vary** from run to run. The 42/42 result is for one run of 42 cases on one sample household. Code checks guard the important outcomes: allergies, pay, amounts and approvals.
 - **Usage limits:** 60 AI requests or USD 0.25 per visitor per day, and USD 3 of AI in total for the demo.
 - **Early user evidence only.**
-  - A survey of 5 families with a helper in Dhaka (20–21 December 2026, the owner's personal network, self-reported, after a demo video) confirms the problem: 5 of 5 threw food away last month, and 3 of 5 had a pay or leave misunderstanding. They rated usefulness a median 6 of 7 (`survey-results.md`).
+  - A survey of 5 families with a helper in Dhaka (20–21 December 2026, the owner's personal network, self-reported; they had a link to a demo video) confirms the problem: 5 of 5 threw food away last month, and 3 of 5 had a pay or leave misunderstanding. They rated usefulness a median 6 of 7 (`survey-results.md`).
   - Nobody has used HomeChef on their own home yet, and every test so far uses made-up sample data.
   - Only 1 of the 5 said their helper could use an English page, so the English-only helper page is a real barrier for families like these. The Dubai pilot checks it for Dubai.
-  - The Dubai pilot (from January 2027) will measure real use, time saved and willingness to pay.
+  - The Dubai pilot (from February 2027, after the semi-final selection) will measure real use, time saved and willingness to pay.
 
 ## 13. Links
 
@@ -180,4 +179,4 @@ From the app's meter at Azure list prices. The meter is never below the bill: th
   - `README.md` (overview);
   - `docs/prototype/PROTOTYPE.md` (design, API, agent team, demo guards);
   - `docs/prototype/DEPLOY.md` (Azure deployment and cost plan).
-- **Source code:** [OWNER: the GitHub repository link. Check that judges can open it: public, or give access.]
+- **Source code:** https://github.com/Mahmudulmadu/HomeChefMaidManager (public).

@@ -1,6 +1,6 @@
 # HomeChef AI: outreach messages and survey
 
-> **Status, 20 December 2026:** not used for the 4 January 2027 submission (owner decision). Kept for the Dubai pilot from January 2027: update the dates before using it.
+> **Status, 20 December 2026:** not used for the 4 January 2027 submission (owner decision). Kept for the Dubai pilot from February 2027: update the dates before using it.
 
 For Md. Mahmudul Hasan, to find parents who employ a domestic helper without a personal network in Dubai. Everything happens online: posts in parents' groups, LinkedIn, a 5-minute survey, and 15-minute video calls with whoever agrees. Draft of 20 December 2026.
 

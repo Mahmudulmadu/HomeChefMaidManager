@@ -63,7 +63,7 @@ Results of the anonymous survey in `bangladesh-kit.md`, answered on 20–21 Dece
 
 ## What it doesn't show
 
-- Demand or the right price in Dubai (the Dubai pilot, January–March 2027).
+- Demand or the right price in Dubai (the Dubai pilot, February–April 2027).
 - Real use: nobody has used HomeChef with their own home's data yet.
 - Time saved with HomeChef: the minutes above are today's time, without it.
 

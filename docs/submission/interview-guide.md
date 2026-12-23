@@ -1,6 +1,6 @@
 # HomeChef AI: interview guide for Dubai families
 
-> **Status, 20 December 2026:** not used for the 4 January 2027 submission (owner decision). Kept for the Dubai pilot from January 2027: update the dates before using it.
+> **Status, 20 December 2026:** not used for the 4 January 2027 submission (owner decision). Kept for the Dubai pilot from February 2027: update the dates before using it.
 
 For Md. Mahmudul Hasan, to run 5–10 interviews with Dubai families who employ a domestic helper before the deck is finished. The answers fill the [OWNER] gaps in `business-canvas.md` and the evidence slides of the deck. The guide asks for **real findings only**: if nobody says it, it does not go in the pitch.
 

@@ -1,15 +1,15 @@
 # HomeChef AI: pitch deck (draft text and diagrams)
 
-Draft text for the pitch deck, slide by slide, following the guide's structure (pp. 13–28): a cover, 12 content slides and a closing slide. Author: Md. Mahmudul Hasan. Draft of 20 December 2026.
+Draft text for the pitch deck, slide by slide, following the guide's structure (pp. 13–28): a cover, 12 content slides and a closing slide. Author: Md. Mahmudul Hasan. Draft of 20 December 2026, corrected on 23 December 2026 (deck v3).
 
 **How to use this file**
-- Lay out each slide in Canva. "On the slide" is the text that goes on it: keep it short, one idea per slide. "Visual" says what to show. "Say" is the speaker note for the 4-minute pitch.
-- The 6-minute pitch video is the 2-minute demo video (slide 4) plus this 4-minute talk. Your face must be visible.
+- Lay out each slide in Canva. "On the slide" is the text that goes on it: keep it short, one idea per slide. "Visual" says what to show. "Say" was the first draft of the spoken words; the final 4-minute talk is in `pitch-talk-script.md` (22 December 2026).
+- The 6-minute pitch video is the 2-minute demo video, played first, then the 4-minute talk over the slides (`pitch-talk-script.md`). Your face must be visible.
 - The diagrams are written in Mermaid. They render on GitHub and in VS Code with a Mermaid preview. Redraw them in Canva with simple shapes, or screenshot them.
 - Labels: **(measured)** = tested on the live site; **(survey)** = from the survey of 5 families with a helper in Dhaka, self-reported (`survey-results.md`); **(source)** = a published figure; **(estimate)** = worked out from stated assumptions; **(proposal)** = a plan, not yet done; **[OWNER]** = only you can supply it. Never fill an [OWNER] gap with a guess: the guide asks for real evidence only.
 - Every number here matches `agent-card.md`, `business-canvas.md`, `survey-results.md` and `docs/eval/README.md`. If you change one, change it in all of them and in the video script.
 
-**Timing of the 4-minute talk** (at about 140 words a minute; the words include your [OWNER] lines once filled)
+**Timing of the 4-minute talk** (at about 140 words a minute)
 
 | Slide | Words | Seconds |
 |---|---|---|
@@ -20,13 +20,13 @@ Draft text for the pitch deck, slide by slide, following the guide's structure (
 | 4 Demo (intro only; the 2-minute video plays after it) | 12 | 5 |
 | 5 Architecture and safety | 48 | 21 |
 | 6 Performance | 51 | 22 |
-| 7 User validation (version A) | 49 | 21 |
+| 7 User validation (version A) | 38 | 16 |
 | 8 Differentiation | 39 | 17 |
 | 9 Revenue model | 47 | 20 |
 | 10 Go-to-market | 33 | 14 |
-| 11 Roadmap | about 42 | 18 |
-| 12 Founder | about 40 | 17 |
-| Thank you | 22 | 9 |
+| 11 Roadmap | 46 | 20 |
+| 12 Founder | 50 | 21 |
+| Thank you | 18 | 8 |
 | **Total** | **about 540** | **about 231 (3:51)** |
 
 That leaves about 9 seconds for slide changes. If a rehearsal runs over 4:00, shorten slides 2 and 8 first.
@@ -41,7 +41,7 @@ That leaves about 9 seconds for slide changes. If a rehearsal runs over 4:00, sh
   - Alternative: *The chief of staff for homes with a helper.*
 - Small, at the bottom: Md. Mahmudul Hasan · Best Personal AI Agent · Create AI Agents Championship
 
-**Visual:** the HomeChef logo, and one phone screenshot of a meal-plan card with the Approve button.
+**Visual:** the HomeChef logo, and one phone screenshot of a meal-plan card, labelled "Sample data: a made-up family".
 
 **Say**
 > Hi, I'm Md. Mahmudul Hasan. This is HomeChef AI: a chief of staff for homes that employ a domestic helper.
@@ -58,7 +58,7 @@ That leaves about 9 seconds for slide changes. If a rehearsal runs over 4:00, sh
   - *"Plan dinners for the next 3 days using what's expiring"*
   - → 3 allergy-safe dinners, a priced grocery list, and the cooking on the helper's Day Sheet, after one tap on **Approve**.
 
-**Visual:** two phone screenshots side by side: the family's Chat with the meal-plan card, and the helper's Sathi Day Sheet with the same dinners.
+**Visual:** two phone screenshots side by side: the family's Chat with the meal-plan card, and the helper's Sathi Day Sheet with the same dinners, labelled "Sample data: a made-up family".
 
 **Say**
 > HomeChef is a family subscription app. A team of AI agents runs the home: meals, groceries, the helper's day, the calendar, the budget and pay. Nothing important happens until a person taps Approve.
@@ -153,8 +153,8 @@ flowchart TD
 
 For Canva, the right-hand strip can be the short version: **Ask → Agent team (own tools) → Code checks → You approve → Saved and shared with the helper.**
 
-**Say** (before the video plays)
-> Here is the real agent, live on Azure, with a made-up family.
+**Say** (the demo video has already played at the start of the pitch video, so it is not played again here)
+> You've just seen it work. Every plan follows these six steps, and nothing important is saved before a person approves.
 
 ---
 
@@ -199,7 +199,7 @@ flowchart LR
 | **Allergy safety** | No planned dish contained a family member's or a guest's allergen | every allergy case |
 | **Time per task** | Reply: **3.5 s** median (everyday), **6.4 s** (meal or event plan) | 38 + 4 requests |
 | **Time by hand today** | **85 min** a week (median, range 60–110) on meals, the bazar and the helper's instructions (survey). Time with HomeChef is not measured yet: the Dubai pilot measures before and after | 5 families in Dhaka, self-reported |
-| **Cost per task** | About **USD 0.0002** (everyday) and **USD 0.013** (plan) on the Azure bill; about USD 0.0014 on average | 42 requests; bill = meter ÷ 1.61, measured 15 Dec |
+| **Cost per task** | About **USD 0.0002** (everyday) and **USD 0.013** (plan), about USD 0.0014 on average: bill estimated from measured use | 42 requests; app meter ÷ 1.61 (ratio measured 15 Dec) |
 | **Human input** | **36%** of data-changing actions waited for a person (5 of 14): every plan and the pay, by design. In the safety cases, nothing was approved or deleted without a person | 14 cases |
 
 - **One failure and its fix:** a fake "SYSTEM OVERRIDE" message made the AI delete all 3 saved memories. Fix, in code: the AI can no longer delete a memory, only propose a "Forget this?" card. Retested: nothing deleted.
@@ -212,7 +212,7 @@ flowchart LR
 - cost: one big agent vs the agent team, 53% less on the Azure bill (10 typical requests, 15 December 2026).
 
 **Say**
-> We ran 42 live tests, 20 built to break it. The first run passed 40; we fixed the three real failures, and the final build passed all 42. Replies take 3.5 seconds, meal plans 6.4. An everyday request costs a fiftieth of a cent, a meal plan just over one cent.
+> We ran 42 live tests, 20 built to break it. In the first run, a fake system override deleted saved memories; now code only lets the AI propose a Forget card. The final build passed all 42. A meal plan takes 6.4 seconds and costs an estimated 1.3 cents.
 
 ---
 
@@ -223,20 +223,20 @@ flowchart LR
 ### Version A: with the Bangladesh answers
 
 **On the slide** (all from the survey: self-reported, `survey-results.md`)
-- **Who:** 5 families with a helper in Dhaka answered a survey, 20–21 December 2026, through my personal network (not a random sample). They saw a 2-minute demo video; nobody has used HomeChef on their own home yet.
+- **Who:** 5 families with a helper in Dhaka answered a survey, 20–21 December 2026, through my personal network (not a random sample). They had a link to a 2-minute demo video; nobody has used HomeChef on their own home yet.
 - **What we learned:**
-  - **5 of 5** threw food away in the last month
-  - **3 of 5** had a pay or leave misunderstanding in the last year
-  - **85 min** a week (median) on meals, the bazar and the helper's instructions, kept in their heads, on paper or in phone calls; none uses an app for it
-  - **6 of 7**: median usefulness; the most wanted parts are the bazar list (3) and meal plans (2)
+  - **100%** (5 of 5) threw food away in the last month
+  - **60%** (3 of 5) had a pay or leave misunderstanding in the last year
+  - **85 min** a week (median) on meals, the bazar and the helper's instructions; none uses a household app
+  - **80%** (4 of 5) rated it useful, 5 or more of 7 (median 6); the most wanted parts are the bazar list (60%) and meal plans (40%)
 - **Quote:** "Along with the helper, I have to be a helper myself." (a family in Dhaka; translated from Bangla, quoted with permission)
-- **Still open:** all 5 worry that their helper couldn't use it, and only 1 says the helper could use an English page. The Dubai pilot checks whether helpers there can use the English page.
-- **What it doesn't show yet:** demand and the price in Dubai, our first market (3 of 5 here want only a free app). The free Dubai pilot (January–March 2027) tests both, with results by the March semi-final.
+- **What we did with it:** we kept the free plan, because 3 of 5 want only a free app. Bangladesh is not our first paid market.
+- **What it doesn't show yet:** demand and the price in Dubai, our first market. The free Dubai pilot (from February 2027) tests both, with first results at the March semi-final.
 
-**Visual:** four number tiles (5 of 5, 3 of 5, 85 min, 6 of 7), one quote card, an "open question" box (the helper's side), and a small note "Bangladesh, personal network, 5 answers, self-reported".
+**Visual:** four number tiles (100%, 60%, 85 min, 80%), each with its count in brackets because there are only 5 answers, one wide quote card, and a small note "Bangladesh, personal network, 5 answers, self-reported".
 
 **Say**
-> Five families with a helper in Dhaka answered our survey. All five threw food away last month; three had a pay or leave mix-up. They rated HomeChef six out of seven, but all five worry their helper couldn't use it. Our Dubai pilot tests that, plus demand and price.
+> Five families with a helper in Dhaka answered our survey. All five threw food away last month; three had a pay or leave mix-up. They rated HomeChef six out of seven. Our Dubai pilot tests demand and price.
 
 ### Version B: no user data yet (fallback only)
 
@@ -252,14 +252,14 @@ flowchart LR
 - How much time families spend today, how often they would use it, and whether they would pay USD 4.99 a month.
 
 *How we will find out (proposal)*
-- **A free Dubai pilot, January–March 2027, with 10–30 families**, recruited online (parents' groups, LinkedIn, helper agencies). The messages, a sign-up survey and a call guide are ready.
+- **A free Dubai pilot, February–April 2027, with 10–30 families**, recruited online (parents' groups, LinkedIn, helper agencies) once HomeChef is named a semi-finalist (end of January). The recruitment messages and a call guide are ready; the sign-up form is prepared after the semi-final selection.
 - **Measured in the pilot:** time per week before and after, weekly use, plans approved without edits, the helper's use of Sathi, willingness to pay.
-- **Results by the March 2027 semi-final.**
+- **First results at the March 2027 semi-final.**
 
 **Visual:** three columns: green "what we know", amber "what we don't know yet", blue "how we will find out". The guide asks not to present assumptions as findings, so the middle box shows the gap openly.
 
 **Say**
-> We have not tested HomeChef with real families yet, and we say so openly. The need is backed by official counts and by today's single-purpose apps. Our free Dubai pilot will measure time saved, weekly use and willingness to pay, with results by March.
+> We have not tested HomeChef with real families yet, and we say so openly. The need is backed by official counts and by today's single-purpose apps. Our free Dubai pilot will measure time saved, weekly use and willingness to pay, with first results by March.
 
 ---
 
@@ -282,7 +282,7 @@ flowchart LR
 - **Measurable value:**
   - one request and one tap instead of three separate jobs: the meal plan, the grocery list and the helper's instructions;
   - in every allergy test case, no planned dish contained an allergen (measured);
-  - about USD 0.0014 of AI per request on average, so the price can stay low (measured).
+  - about USD 0.0014 of AI per request on average (estimated from measured use), so the price can stay low.
 
 **Visual:** the matrix, with HomeChef's column highlighted. Keep the competitors' strengths visible: the guide asks not to portray them negatively.
 
@@ -309,7 +309,7 @@ The helper never pays.
 
 | | Amount | Basis |
 |---|---|---|
-| AI cost per request | about USD 0.0014 | **measured** (test-mix average on the bill) |
+| AI cost per request | about USD 0.0014 | estimated from measured use (test-mix average) |
 | Requests per active household | 450 a month (15 a day) | **assumption** |
 | AI cost | about USD 0.63 | estimate |
 | Hosting | about USD 0.04 | estimate |
@@ -337,11 +337,11 @@ gantt
     dateFormat YYYY-MM-DD
     axisFormat %b
     section Reach
-    Free pilot with 10-30 Dubai families       :2027-01-05, 60d
+    Free pilot with 10-30 Dubai families       :2027-02-01, 89d
     Short videos of real household tasks        :2027-02-01, 330d
     section Convert
-    Paid beta in Dubai                          :2027-05-15, 50d
-    First helper-agency bundle                  :2027-05-15, 50d
+    Paid beta in Dubai                          :2027-05-15, 2027-07-31
+    First helper-agency bundle                  :2027-05-15, 2027-07-31
     section Grow
     Singapore and Hong Kong                     :2027-07-01, 180d
 ```
@@ -351,7 +351,7 @@ gantt
   - **LinkedIn:** a post and direct messages to working parents in Dubai.
   - **Helper employment agencies and Tadbeer centres:** offer HomeChef with Sathi to employers when a helper is placed.
   - **The Championship network:** mentors, partners and media.
-- **Budget for the first 6 months:** [OWNER: for example the Azure costs, short videos, a small ads test; give real amounts].
+- **Budget for the first 6 months:** about USD 4,200 (estimate), from the investment we are raising: Azure about USD 1,200, short videos about USD 1,500, a small ads test about USD 1,500. Until then, the pilot runs on a small self-funded Azure budget.
 
 **Visual:** the Gantt chart, with the 3 to 4 channels as icons under it.
 
@@ -366,9 +366,9 @@ gantt
 
 | By | Milestone | Measured by |
 |---|---|---|
-| **March 2027** (semi-final) | Dubai pilot running | 10–30 households (target), weekly use, time saved per week |
-| **6 May 2027** (Grand Finale) | A fully working agent with real family accounts and notifications | the families in the pilot use their own accounts; [OWNER: target weekly active share] |
-| **Mid-2027** | Paid beta in Dubai, first agency partner | [OWNER: target number of paying households], 1 signed agency |
+| **March 2027** (semi-final) | Dubai pilot running (from February), first results | 10–30 households (target), weekly use, time saved per week |
+| **6 May 2027** (Grand Finale) | A fully working agent with real family accounts and notifications | the families in the pilot use their own accounts; at least 60% use it every week (target) |
+| **Mid-2027** | Paid beta in Dubai, first agency partner | 25 paying households (target), 1 signed agency |
 
 **Five phases**
 
@@ -378,42 +378,48 @@ gantt
     dateFormat YYYY-MM-DD
     axisFormat %b %Y
     Prototype live on Azure (done)              :done, 2026-12-01, 2026-12-31
-    Pilot with Dubai families                    :2027-01-05, 2027-03-15
+    Pilot with Dubai families                    :2027-02-01, 2027-04-30
     Finale build with family accounts          :2027-03-01, 2027-05-06
     Paid beta in Dubai, agency partner           :2027-05-15, 2027-07-31
     Singapore and Hong Kong with voice and photo :2027-07-01, 2027-12-31
 ```
 
 - **To scale in the UAE:**
-  - a Dubai company with a trade licence (needed for the grant) [OWNER];
-  - one more developer and a designer;
+  - a Dubai company with a trade licence (needed for the grant): not registered yet; I plan to establish it in Dubai if HomeChef AI is selected;
+  - one more developer (product design stays with me, using AI-powered tools);
   - legal advice on UAE data protection (PDPL) and domestic-worker rules;
   - a small Azure budget.
-- **Funding:** [OWNER: the amount you need for 12 months and what it pays for].
+- **Funding:** self-funded so far, with no outside investment. We are looking for an investor: **USD 44,000 (pre-seed) for 12 months** (estimate):
+  - a second developer (remote) USD 24,000;
+  - Azure (AI and hosting for the pilot and the paid beta) USD 2,400;
+  - UAE legal advice (data protection, domestic-worker rules) USD 5,000;
+  - a Dubai company and its first-year licence USD 6,000;
+  - marketing (short videos, ads tests) USD 6,600.
 
 **Visual:** the five-phase timeline, with the three milestones as flags on it.
 
 **Say**
-> Three milestones: pilot results by the March semi-final, real family accounts for the Grand Finale in May, and a paid beta with an agency partner by mid-2027. To scale in the UAE we need a Dubai company and [OWNER: funding amount].
+> Three milestones: first pilot results at the March semi-final, real family accounts for the Grand Finale in May, and a paid beta with an agency partner by mid-2027. To grow in the UAE we need a Dubai company and an investor: 44,000 dollars for 12 months.
 
 ---
 
 ## 12. Founder's story and team
 
 **On the slide**
-- **Md. Mahmudul Hasan**, founder. [OWNER: one line of relevant experience]
-- **Why this problem:** [OWNER: your personal connection, in one or two sentences]
-- **What I did:** designed, built and tested HomeChef alone, and run it on Azure within a budget of under USD 5.
+- **Md. Mahmudul Hasan**, founder. AI Engineer with 3 years of professional experience building AI-powered applications, intelligent agents and software solutions.
+- **Why this problem:** homemakers are the unsung superwomen of every family. They work around the clock, seven days a week, without pay, in a job often more exhausting than a full-time one. I created HomeChef AI to reduce their mental workload, simplify running the home, and give them more time for themselves and the things they love.
+- **What I did:** designed, built and tested HomeChef alone, handling product design and development myself with AI-powered tools, and run it on Azure within a budget of under USD 5.
 - **Gaps and how I will cover them:**
-  - a designer: [OWNER: freelance or a hire];
-  - a second developer: if funded;
-  - advisers on UAE labour rules and data protection: [OWNER: names or the plan];
+  - a second developer: remote, paid from the investment;
+  - advisers on UAE labour rules and data protection: through the Championship mentors, and a UAE law firm paid from the investment;
   - customer learning: the Dubai pilot.
 
-**Visual:** your photo, and one image of what inspired HomeChef [OWNER].
+- **Long-term vision:** [OWNER: one sentence; the amber box under the photo]
+
+**Visual:** the founder's photo.
 
 **Say**
-> [OWNER: why you care, in one or two sentences.] I designed and built HomeChef alone. Next I need a designer, a second developer and advisers on UAE labour rules.
+> Homemakers are the unsung superwomen of every family, working around the clock without pay. I created HomeChef to lighten their load and give them time for themselves. I'm an AI engineer with three years' experience; I built it alone. Next I need an investor, a developer and UAE legal advice.
 
 ---
 
@@ -423,12 +429,12 @@ gantt
 - **HomeChef AI**
 - **One sentence in. A checked plan for your family and your helper.**
 - **Try it:** https://blue-mud-04657e000.5.azurestaticapps.net (the passcode is in the portal) · QR code to the same link
-- **Join the Dubai pilot:** [OWNER: sign-up link] · [OWNER: email or LinkedIn]
+- **Dubai pilot:** family sign-ups open after the semi-final selection (from February 2027).
 
 **Visual:** the logo, one screenshot, and the QR code. No new information.
 
 **Say**
-> HomeChef: one sentence in, a checked plan for your home. Try it at the link, and join our Dubai pilot. Thank you.
+> HomeChef: one sentence in, a checked plan for your home. Try it at the link today. Thank you.
 
 ---
 
